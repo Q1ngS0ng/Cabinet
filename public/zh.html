@@ -3,13 +3,42 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="屉 · Cabinet，为 macOS 菜单栏图标分行、命名、切换场景，让常用图标留在眼前。" />
+    <meta name="description" content="用屉（Cabinet）整理 Mac 菜单栏。工作一屉，闲暇一屉，点一下鼠标或按个快捷键就能切换。你也可以将 Wi-Fi 和时钟摆在柜面上，一直都能看见。" />
     <meta name="theme-color" content="#f7f8fb" />
-    <title>屉 · Cabinet</title>
+    <title>屉（Cabinet）· macOS 27 开源菜单栏工具</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="comparison.css" />
-    <link rel="alternate" hreflang="en" href="index.html" />
+    <link rel="canonical" href="https://q1ngsong.github.io/Cabinet/zh.html" />
+    <link rel="alternate" hreflang="en" href="https://q1ngsong.github.io/Cabinet/" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://q1ngsong.github.io/Cabinet/zh.html" />
+    <link rel="alternate" hreflang="x-default" href="https://q1ngsong.github.io/Cabinet/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://q1ngsong.github.io/Cabinet/zh.html" />
+    <meta property="og:title" content="屉（Cabinet）· macOS 27 开源菜单栏工具" />
+    <meta property="og:description" content="给 Mac 菜单栏添几格抽屉。工作用的图标收进一屉，听歌、聊天用的收进另一屉。Wi-Fi 和时钟就摆在柜面上，一直都能看见。" />
+    <meta property="og:image" content="https://q1ngsong.github.io/Cabinet/assets/images/cabinet-demo-zh-CN.png" />
+    <meta property="og:image:alt" content="选中「工作」行后，工作用的图标和常驻图标一起显示在菜单栏上" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "@id": "https://q1ngsong.github.io/Cabinet/#cabinet",
+        "name": "Cabinet",
+        "alternateName": "屉",
+        "url": "https://q1ngsong.github.io/Cabinet/zh.html",
+        "sameAs": "https://github.com/Q1ngSong/Cabinet",
+        "description": "屉（Cabinet）是开源的 Mac 菜单栏工具，适用于搭载 Apple 芯片、运行 macOS 27 的 Mac。你可以把图标分成多行，给每行起名，用鼠标或快捷键切换。屉需要辅助功能权限，无需屏幕录制权限。",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "macOS 27",
+        "processorRequirements": "Apple Silicon (arm64)",
+        "permissions": "辅助功能",
+        "license": "https://github.com/Q1ngSong/Cabinet/blob/main/LICENSE",
+        "screenshot": "https://q1ngsong.github.io/Cabinet/assets/images/cabinet-demo-zh-CN.png",
+        "releaseNotes": "https://github.com/Q1ngSong/Cabinet/releases/latest"
+      }
+    </script>
     <script src="star.js" defer></script>
     <script src="language.js" defer></script>
     <script src="comparison.js" defer></script>
@@ -25,10 +54,10 @@
     </header>
     <main id="main">
       <section class="hero" id="top" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <h1 id="hero-title"><img class="hero-banner" src="assets/images/banner.png" width="2048" height="768" alt="Cabinet" /></h1>
+        <div class="hero-copy" id="cabinet">
+          <h1 id="hero-title"><img class="hero-banner" src="assets/images/banner.png" width="2048" height="768" alt="屉 · Cabinet" /></h1>
           <p class="hero-promise">图标有归处，菜单栏有余地。</p>
-          <p class="hero-description">工作一屉，闲暇一屉。按场景切换图标，把常用的留在眼前。</p>
+          <p class="hero-description">工作一屉，闲暇一屉。喜欢的常驻图标就摆在柜面上，一直都能看见。</p>
         </div>
       </section>
       <div class="product-section section-width">
@@ -69,20 +98,20 @@
         </div>
         <div class="row-preview">
           <div class="scene-picker">
-            <p id="scene-picker-label">点一个场景，菜单栏跟着换。</p>
+            <p id="scene-picker-label">换一个场景，菜单栏跟着换。</p>
             <div class="scene-controls">
               <div class="scene-choices">
                 <div class="scene-tabs" role="tablist" aria-labelledby="scene-picker-label"><div class="scene-choice" role="presentation" data-scene="work" data-name="工作"><button id="scene-work" type="button" role="tab" aria-controls="scene-panel" aria-selected="true" tabindex="0" data-scene="work" data-status="已切换到工作场景，常驻图标保留。" disabled>工作</button><button class="scene-remove" type="button" aria-label="移除「工作」" title="移除「工作」" tabindex="0" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="social" data-name="社交"><button id="scene-social" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="social" data-status="已切换到社交场景，常驻图标保留。" disabled>社交</button><button class="scene-remove" type="button" aria-label="移除「社交」" title="移除「社交」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="create" data-name="创作"><button id="scene-create" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="create" data-status="已切换到创作场景，常驻图标保留。" disabled>创作</button><button class="scene-remove" type="button" aria-label="移除「创作」" title="移除「创作」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="meeting" data-name="会议"><button id="scene-meeting" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="meeting" data-status="已切换到会议场景，常驻图标保留。" disabled>会议</button><button class="scene-remove" type="button" aria-label="移除「会议」" title="移除「会议」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="focus" data-name="专注"><button id="scene-focus" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="focus" data-status="已切换到专注场景，常驻图标保留。" disabled>专注</button><button class="scene-remove" type="button" aria-label="移除「专注」" title="移除「专注」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
                 <template id="scene-template">
                   <div class="scene-choice scene-draft">
-                    <a class="scene-draft-link" href="#download" title="这里只是演示；可在屉中创建并配置场景。" aria-describedby="scene-draft-hint"></a>
+                    <a class="scene-draft-link" href="#download" title="这里只供预览。打开屉就可以创建场景、添加图标。" aria-describedby="scene-draft-hint"></a>
                     <button class="scene-remove" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                   </div>
                 </template>
               </div>
               <button class="scene-add" type="button" aria-controls="scene-form" aria-expanded="false" disabled>+ 添加你的场景</button>
             </div>
-            <span class="visually-hidden" id="scene-draft-hint">这里只是演示；可在屉中创建并配置场景。</span>
+            <span class="visually-hidden" id="scene-draft-hint">这里只供预览。打开屉就可以创建场景、添加图标。</span>
             <form class="scene-form" id="scene-form" data-remove="移除「{scene}」" hidden>
               <label class="visually-hidden" for="scene-name">场景名称</label>
               <input id="scene-name" name="scene" maxlength="32" placeholder="例如：直播" autocomplete="off" required />
@@ -94,23 +123,23 @@
             <div class="scene-menubar">
               <div class="scene-items" data-scene="work"><span role="img" aria-label="终端" title="终端"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></span><span role="img" aria-label="日历" title="日历"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h3"/></svg></span><span role="img" aria-label="云同步" title="云同步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19h10a5 5 0 0 0 1-9.9A6 6 0 0 0 6.3 8 5.5 5.5 0 0 0 7 19Z"/></svg></span><span role="img" aria-label="剪贴板" title="剪贴板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="8" y="3" width="8" height="4" rx="2"/><path d="M9 12h6m-6 4h4"/></svg></span><span role="img" aria-label="搜索" title="搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span><span role="img" aria-label="Git" title="Git"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="6" r="2"/><path d="M7 8v8m10-8v1a6 6 0 0 1-6 6H7"/></svg></span><span role="img" aria-label="备忘录" title="备忘录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span></div><div class="scene-items" data-scene="social" hidden><span role="img" aria-label="聊天" title="聊天"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-1 2V11.5A8.5 8.5 0 0 1 11.5 3h1a8.5 8.5 0 0 1 8.5 8.5Z"/><path d="M8 11h8M8 15h5"/></svg></span><span role="img" aria-label="邮件" title="邮件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><span role="img" aria-label="音乐" title="音乐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></svg></span><span role="img" aria-label="相机" title="相机"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 10 3h4l2 3h3a2 2 0 0 1 2 2v11H3V8a2 2 0 0 1 2-2h3Z"/><circle cx="12" cy="12" r="4"/></svg></span><span role="img" aria-label="耳机" title="耳机"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg></span></div><div class="scene-items" data-scene="create" hidden><span role="img" aria-label="图片" title="图片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/></svg></span><span role="img" aria-label="画笔" title="画笔"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 12-12 4 4-12 12-5 1 1-5Zm9-9 4 4"/></svg></span><span role="img" aria-label="调色板" title="调色板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.5-3.3 2 2 0 0 1 1.5-3.3h2A3 3 0 0 0 21 11a9 9 0 0 0-9-8Z"/><circle cx="7.5" cy="11" r=".7"/><circle cx="10" cy="7" r=".7"/><circle cx="15" cy="7.5" r=".7"/></svg></span><span role="img" aria-label="视频" title="视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="3"/><path d="m15 9 6-3v12l-6-3"/></svg></span><span role="img" aria-label="音乐" title="音乐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></svg></span><span role="img" aria-label="图层" title="图层"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></span><span role="img" aria-label="Git" title="Git"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="6" r="2"/><path d="M7 8v8m10-8v1a6 6 0 0 1-6 6H7"/></svg></span><span role="img" aria-label="备忘录" title="备忘录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span></div><div class="scene-items" data-scene="meeting" hidden><span role="img" aria-label="日历" title="日历"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h3"/></svg></span><span role="img" aria-label="麦克风" title="麦克风"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-4 0h8"/></svg></span><span role="img" aria-label="视频" title="视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="14" rx="3"/><path d="m15 9 6-3v12l-6-3"/></svg></span><span role="img" aria-label="备忘录" title="备忘录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span role="img" aria-label="聊天" title="聊天"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-1 2V11.5A8.5 8.5 0 0 1 11.5 3h1a8.5 8.5 0 0 1 8.5 8.5Z"/><path d="M8 11h8M8 15h5"/></svg></span><span role="img" aria-label="邮件" title="邮件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span></div><div class="scene-items" data-scene="focus" hidden><span role="img" aria-label="阅读" title="阅读"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5C9 3 6 3 3 4v16c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v16"/></svg></span><span role="img" aria-label="计时器" title="计时器"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m6 2 2-2m-8 4v5"/></svg></span><span role="img" aria-label="音乐" title="音乐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></svg></span><span role="img" aria-label="备忘录" title="备忘录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span></div>
               <p class="scene-empty" hidden>这一屉，留给你的新场景。</p>
-              <div class="scene-pinned" aria-label="Cabinet、Wi-Fi、控制中心、时间 · 常驻示意"><img class="scene-cabinet" src="icon.svg" width="22" height="22" alt="Cabinet" /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="20" r=".7" fill="currentColor"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="3.5"/><rect x="3" y="14" width="18" height="7" rx="3.5"/><circle cx="7" cy="6.5" r="1" fill="currentColor"/><circle cx="17" cy="17.5" r="1" fill="currentColor"/></svg><time datetime="09:41">09:41</time></div>
+              <div class="scene-pinned" aria-label="演示中，屉、Wi-Fi、控制中心和时钟一直都能看见。"><img class="scene-cabinet" src="icon.svg" width="22" height="22" alt="Cabinet" /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="20" r=".7" fill="currentColor"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="3.5"/><rect x="3" y="14" width="18" height="7" rx="3.5"/><circle cx="7" cy="6.5" r="1" fill="currentColor"/><circle cx="17" cy="17.5" r="1" fill="currentColor"/></svg><time datetime="09:41">09:41</time></div>
             </div>
-            <p class="scene-caption">Cabinet、Wi-Fi、控制中心、时间 · 常驻示意</p>
+            <p class="scene-caption">演示中，屉、Wi-Fi、控制中心和时钟作为常驻图标，一直都能看见。</p>
           </div>
-          <span class="scene-status visually-hidden" role="status" aria-live="polite" data-draft="「{scene}」是演示场景。可在屉中创建场景、加入图标。" data-deleted="已从演示中移除「{scene}」。"></span>
+          <span class="scene-status visually-hidden" role="status" aria-live="polite" data-draft="「{scene}」仅供预览。打开屉就可以创建场景、添加图标。" data-deleted="已从演示中移除「{scene}」。"></span>
         </div>
         <dialog class="scene-dialog" aria-labelledby="scene-delete-title" aria-describedby="scene-delete-description" data-title="移除「{scene}」？" data-keep-one="演示中至少保留一个示例场景。">
           <div class="scene-dialog-icon"><img src="icon.svg" width="42" height="42" alt="Cabinet" /></div>
           <h3 id="scene-delete-title"></h3>
-          <p id="scene-delete-description">只影响当前演示。刷新页面会恢复示例场景，并清除你添加的场景。</p>
+          <p id="scene-delete-description">只会移除演示里的场景。刷新页面后，原来的场景会回来，你新加的场景会清空。</p>
           <form method="dialog" class="scene-dialog-actions">
             <button value="cancel" autofocus>取消</button>
             <button class="scene-delete-confirm" value="delete">移除场景</button>
           </form>
         </dialog>
-        <div class="comparison-toolbar">
-          <p>整理各有章法，适合自己的就好。以下按标注版本对比。</p>
+        <div class="comparison-toolbar" id="comparison">
+          <p>看看哪种整理方式更适合你。表格下方列出了对比的版本和资料来源。</p>
           <label class="comparison-filter">与屉对比<select aria-controls="comparison-table"><option value="ice">Ice</option><option value="hiddenbar">Hidden Bar</option><option value="thaw">Thaw</option></select></label>
         </div>
         <div class="comparison-scroll" role="region" aria-label="菜单栏管理工具对比表" tabindex="0">
@@ -118,11 +147,11 @@
             <caption class="visually-hidden">Cabinet、Ice、Hidden Bar 与 Thaw 的菜单栏功能对比</caption>
             <thead><tr><th scope="col">你在意的功能</th><th scope="col" data-product="cabinet"><a class="comparison-product" href="https://github.com/Q1ngSong/Cabinet"><img src="icon.svg" width="23" height="23" alt="" />Cabinet</a><span class="comparison-version">1.1.0</span></th><th scope="col" data-product="ice"><span class="comparison-product">Ice</span><span class="comparison-version">0.11.12</span></th><th scope="col" data-product="hiddenbar"><span class="comparison-product">Hidden Bar</span><span class="comparison-version">1.13.4</span></th><th scope="col" data-product="thaw"><span class="comparison-product">Thaw</span><span class="comparison-version">2.1.0</span></th></tr></thead>
             <tbody>
-              <tr><th scope="row">整理方式</th><td data-product="cabinet"><span class="comparison-value">多个自定义场景</span><span class="comparison-detail">按需添加、命名；每个场景一行</span></td><td data-product="ice"><span class="comparison-value">三种可见性分区</span><span class="comparison-detail">显示 / 隐藏 / 始终隐藏</span></td><td data-product="hiddenbar"><span class="comparison-value">三种可见性分区</span><span class="comparison-detail">支持按 App 固定分区</span></td><td data-product="thaw"><span class="comparison-value">三种可见性分区</span><span class="comparison-detail">显示 / 隐藏 / 始终隐藏；支持图标组与多个 Profiles</span></td></tr>
-<tr><th scope="row">场景切换</th><td data-product="cabinet"><span class="comparison-value">快捷键直达场景</span><span class="comparison-detail">默认 ⌥1–9 直达对应行；⌥← / ⌥→ 前后切换，左键切到下一场景。快捷键可自定义。</span></td><td data-product="ice"><span class="comparison-value">展开、收起分区</span><span class="comparison-detail">点击、悬停与快捷键</span></td><td data-product="hiddenbar"><span class="comparison-value">展开、收起分区</span><span class="comparison-detail">点击、悬停与快捷键</span></td><td data-product="thaw"><span class="comparison-value">切换布局 Profile</span><span class="comparison-detail">可随显示器、Space、Focus 切换</span></td></tr>
-<tr><th scope="row">查看与查找</th><td data-product="cabinet"><span class="comparison-value">场景托盘，一目了然</span><span class="comparison-detail">按下快捷键打开托盘，各行图标一眼看清</span></td><td data-product="ice"><span class="comparison-value">Ice Bar + 搜索</span><span class="comparison-detail">独立浮栏与搜索面板</span></td><td data-product="hiddenbar"><span class="comparison-value">隐藏图标搜索</span><span class="comparison-detail">macOS 27 的 GitHub / Homebrew 版</span></td><td data-product="thaw"><span class="comparison-value">Thaw Bar + 名称搜索</span><span class="comparison-detail">在浮栏中点选图标，或输入名称查找</span></td></tr>
+              <tr><th scope="row">整理方式</th><td data-product="cabinet"><span class="comparison-value">一个场景一行</span><span class="comparison-detail">可以自己给行起名，同一个图标也能放进多行。</span></td><td data-product="ice"><span class="comparison-value">三种可见性分区</span><span class="comparison-detail">显示 / 隐藏 / 始终隐藏</span></td><td data-product="hiddenbar"><span class="comparison-value">三种可见性分区</span><span class="comparison-detail">支持按 App 固定分区</span></td><td data-product="thaw"><span class="comparison-value">三种可见性分区</span><span class="comparison-detail">显示 / 隐藏 / 始终隐藏；支持图标组与多个 Profiles</span></td></tr>
+<tr><th scope="row">场景切换</th><td data-product="cabinet"><span class="comparison-value">按行号切换</span><span class="comparison-detail">默认按 ⌥1–9 选行，按 ⌥← / ⌥→ 前后切换。左键点菜单栏图标切到下一行。快捷键可以改。</span></td><td data-product="ice"><span class="comparison-value">展开、收起分区</span><span class="comparison-detail">点击、悬停与快捷键</span></td><td data-product="hiddenbar"><span class="comparison-value">展开、收起分区</span><span class="comparison-detail">点击、悬停与快捷键</span></td><td data-product="thaw"><span class="comparison-value">切换布局 Profile</span><span class="comparison-detail">可随显示器、Space、Focus 切换</span></td></tr>
+<tr><th scope="row">查看与查找</th><td data-product="cabinet"><span class="comparison-value">菜单栏托盘</span><span class="comparison-detail">默认按 ⌥M 打开托盘，就能看到各行的图标。</span></td><td data-product="ice"><span class="comparison-value">Ice Bar + 搜索</span><span class="comparison-detail">独立浮栏与搜索面板</span></td><td data-product="hiddenbar"><span class="comparison-value">隐藏图标搜索</span><span class="comparison-detail">macOS 27 的 GitHub / Homebrew 版</span></td><td data-product="thaw"><span class="comparison-value">Thaw Bar + 名称搜索</span><span class="comparison-detail">在浮栏中点选图标，或输入名称查找</span></td></tr>
 <tr><th scope="row">屏幕录制权限</th><td data-product="cabinet"><span class="comparison-value">不需要</span><span class="comparison-detail">管理菜单栏需辅助功能权限</span></td><td data-product="ice"><span class="comparison-value">可选</span><span class="comparison-detail">无权限时使用限制模式</span></td><td data-product="hiddenbar"><span class="comparison-value">不需要</span><span class="comparison-detail">搜索不读取屏幕内容</span></td><td data-product="thaw"><span class="comparison-value">可选</span><span class="comparison-detail">可用 App 图标代替实时预览</span></td></tr>
-<tr><th scope="row">菜单栏外观影响</th><td data-product="cabinet"><span class="comparison-value">macOS 原生菜单栏</span><span class="comparison-detail">保留系统外观；App 支持浅色与深色</span></td><td data-product="ice"><span class="comparison-value">可修改菜单栏外观</span><span class="comparison-detail">配色、形状与边框；另有可选的 Ice Bar 独立浮栏</span></td><td data-product="hiddenbar"><span class="comparison-value">在原菜单栏展开图标</span><span class="comparison-detail">通过箭头控制显示与隐藏，可选择按钮样式</span></td><td data-product="thaw"><span class="comparison-value">可修改菜单栏外观</span><span class="comparison-detail">配色、形状与边框；另有可选的 Thaw Bar 独立浮栏</span></td></tr>
+<tr><th scope="row">菜单栏外观影响</th><td data-product="cabinet"><span class="comparison-value">macOS 原生菜单栏</span><span class="comparison-detail">菜单栏沿用系统外观，屉有浅色和深色两种外观。</span></td><td data-product="ice"><span class="comparison-value">可修改菜单栏外观</span><span class="comparison-detail">配色、形状与边框；另有可选的 Ice Bar 独立浮栏</span></td><td data-product="hiddenbar"><span class="comparison-value">在原菜单栏展开图标</span><span class="comparison-detail">通过箭头控制显示与隐藏，可选择按钮样式</span></td><td data-product="thaw"><span class="comparison-value">可修改菜单栏外观</span><span class="comparison-detail">配色、形状与边框；另有可选的 Thaw Bar 独立浮栏</span></td></tr>
 <tr><th scope="row">系统版本</th><td data-product="cabinet"><span class="comparison-value">macOS 27</span><span class="comparison-detail">仅 Apple Silicon</span></td><td data-product="ice"><span class="comparison-value">macOS 14 起</span><span class="comparison-detail">27 支持未确认</span></td><td data-product="hiddenbar"><span class="comparison-value">macOS 13 起</span><span class="comparison-detail">27 请用 GitHub / Homebrew 版</span></td><td data-product="thaw"><span class="comparison-value">macOS 26</span><span class="comparison-detail">27 另有 3.0 预览版</span></td></tr>
             </tbody>
           </table>
@@ -136,7 +165,7 @@
       </section>
     </main>
     <section class="faq-section section-width" id="faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">你可能想知道</h2>
+      <h2 id="faq-title">你可能想问</h2>
       <div class="faq-grid">
         <div class="faq-column">
           <article class="faq-card">
@@ -149,12 +178,12 @@
           </article>
           <article class="faq-card">
             <h3>关于签名与公证</h3>
-            <p>屉由个人维护，Apple 开发者计划的年费目前不在项目预算内。因此，此版本尚无 Developer ID 签名，也未经过 Apple 公证。</p>
+            <p>屉由个人维护，暂时还负担不起 Apple 开发者计划的年费。这个版本没有 Developer ID 签名，也没有经过 Apple 公证。</p>
             <p>项目采用 MIT 许可证，<a href="https://github.com/Q1ngSong/Cabinet">源代码公开，欢迎审阅</a>。软件许可证不代表安全认证，也不能替代 Apple 签名与公证。</p>
           </article>
           <article class="faq-card">
             <h3>退出后，图标会恢复吗？</h3>
-            <p>正常退出时，屉会解除自己施加的隐藏规则，并恢复输入菜单原来的开关状态。你原先在 macOS 中关闭的图标会保持关闭。</p>
+            <p>正常退出时，屉藏起来的图标会重新出现，输入菜单也会恢复原来的开关状态。你在 macOS 设置中里关掉的图标不会被打开。</p>
             <details>
               <summary>如果崩溃或被强制退出</summary>
               <p>部分图标可能不会立即恢复。重新打开屉，选择<strong>「显示全部图标」</strong>，再正常退出。下次启动时，屉也会根据保存的记录尝试恢复输入菜单。确认图标恢复前，请保留这些恢复记录。</p>

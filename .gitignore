@@ -23,3 +23,4 @@ __pycache__/
 **/.gitkeep
 /scripts/build-pages.mjs
 /scripts/release.py
+.vscode/launch.json

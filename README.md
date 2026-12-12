@@ -18,48 +18,79 @@
   <a href="docs/README.zh-CN.md" title="简体中文 README"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-7c3aed?style=flat" alt="简体中文" height="26"></a>
 </p>
 
-A small menu bar utility for macOS 27. Organize your icons into rows and switch to the ones you need.
+Cabinet is a small, open-source menu bar manager for macOS. Group your icons into rows. Click Cabinet's menu bar icon to switch to the next row, or use a keyboard shortcut to jump straight to the one you want.
+
+[Download Cabinet](https://github.com/Q1ngSong/Cabinet/releases/latest) · [Installation guide](#first-installation) · [简体中文](docs/README.zh-CN.md)
 
 > 🎉 **[Cabinet 1.1.0](https://github.com/Q1ngSong/Cabinet/releases/tag/v1.1.0)**
-> A hands-on keyboard tutorial, more reliable icon discovery, and an optional Notification Center workaround in Beta Testing.
+> The new tutorial lets you practice your shortcuts, and Cabinet now detects menu bar icons more reliably. To try opening Notification Center by clicking the date in the menu bar, turn on **Notification Center link (Beta)** in **Settings → Beta Testing**.
 
 ## Demo
 
-Select a row to show only that row's icons, together with the icons you've set to remain visible.
+Tuck your work icons into one drawer and your music and chat icons into another. Control Center and the clock stay on top, always in sight.
 
-[![Cabinet menu bar grouping: the Work row is selected, pinned icons remain visible, and mouse controls and keyboard shortcuts are shown](public/assets/images/cabinet-demo-en.png)](https://q1ngsong.github.io/Cabinet/#demo)
+[![The Work row is selected and pinned icons remain visible. The accompanying guide shows mouse controls and default keyboard shortcuts.](public/assets/images/cabinet-demo-en.png)](https://q1ngsong.github.io/Cabinet/#demo)
 
-[Watch the menu bar demo](https://q1ngsong.github.io/Cabinet/#demo)
+[Watch the demo](https://q1ngsong.github.io/Cabinet/#demo) · [Compare menu bar apps](https://q1ngsong.github.io/Cabinet/#comparison)
 
 ## Download
 
-[GitHub Releases](https://github.com/Q1ngSong/Cabinet/releases) · macOS 27 · Apple Silicon
+[Download the latest DMG](https://github.com/Q1ngSong/Cabinet/releases/latest) for Macs with Apple Silicon running macOS 27.
 
 ### First installation
 
-Cabinet is an independently maintained open-source project. We cannot currently afford the Apple Developer Program's annual fee, so Cabinet does not have an Apple-issued Developer ID signature and has not been notarized by Apple.
+Cabinet is independently maintained. The annual Apple Developer Program fee is outside our budget for now. This release has no Developer ID signature and hasn't been notarized by Apple.
 
-1. Download Cabinet from the official GitHub Releases above, open the DMG, drag Cabinet into **Applications**, and try opening it once.
-2. If macOS says the developer cannot be verified or Apple cannot check the app for malicious software, open **System Settings → Privacy & Security → Open Anyway**, then follow the prompts to confirm opening Cabinet. See [Apple's instructions](https://support.apple.com/en-us/102445).
-3. Once Cabinet opens, follow the first-use tutorial or use **Diagnostics** to grant Accessibility access for menu bar management. This is separate from the first-launch approval.
+1. Open the DMG and drag Cabinet into **Applications**. Then open the **Applications** folder and double-click Cabinet.
+2. If macOS can't verify the developer or check Cabinet for malicious software, continue only if you trust the download. Go to **System Settings → Privacy & Security** and click **Open Anyway**. See [Apple's instructions](https://support.apple.com/en-us/102445).
+3. Cabinet needs separate **Accessibility** permission to manage menu bar icons. Grant access during the first-run tutorial or later in Cabinet under **Settings → Diagnostics**.
 
-Cabinet is [MIT-licensed](LICENSE). Its source code is open for anyone to review and audit, with build instructions available for those who prefer to build it themselves. We firmly reject malicious code in any form.
+Cabinet is [MIT-licensed](LICENSE). You can [read the source](Sources) and [build it yourself](#build-locally).
 
 ## Use
 
-- Start with the guided tutorial: grant Accessibility access, open the tray with ⌥M, switch rows directly with ⌥← / ⌥→, and jump to a row with ⌥ + a number. It follows your current shortcuts and can be replayed from Settings or Getting started.
-- Assign menu bar items to rows. Items outside every row keep their normal visibility.
-- Left-click the single menu bar icon for the next row; right-click to open the tray.
-- Choose from 20 solid menu bar icons. Offset is the default, with a colored mark in Settings and Help.
-- Use Diagnostics to grant Accessibility access, check menu bar readiness and copy a diagnostic report.
-- Double-click a row name to rename it. Drag between rows to move an icon, or within a row to reorder it, then apply the changes together.
-- Customize global shortcuts for the tray, Settings, next row and previous row.
-- In the native tray, use Tab / ↓ for the next row, Shift-Tab / ↑ for the previous row, 1–9 to select, and Esc to close.
-- Choose light or dark Liquid Glass. Open the app icon in Settings for Thanks, Getting started, Changelog and Support.
-- Use **Show all icons** to pause hiding. A normal quit restores visibility; input-menu recovery also runs on the next launch after an interrupted shutdown.
+Try the built-in tutorial to practice switching rows. When you're ready to use your own icons, start with two rows.
 
-## TODO
+1. In **Settings → Menu bar**, double-click a row name to edit it. Name the first two rows **Work** and **Play**. Press Return to confirm or Esc to cancel.
+2. Drag icons from **Discovered items** into either row. Leave everyday icons in place to keep them visible. Drag within a row to reorder the icons, then click **Apply**.
+3. Press **⌥1** for Work or **⌥2** for Play. Click Cabinet's menu bar icon to go to the next row, or right-click it to open the tray.
 
+Can't remember which row an icon is in? Choose **Show all icons**, then select a row again when you're done. Your groups and icon order stay the same.
+
+When you quit Cabinet normally, it restores your menu bar. After an unexpected quit, Cabinet tries to restore the input menu the next time you open it.
+
+### Default keyboard shortcuts
+
+| Action | Global shortcut | With the tray open |
+| --- | --- | --- |
+| Previous row | ⌥← | ↑ or Shift-Tab |
+| Next row | ⌥→ | ↓ or Tab |
+| Jump to a row | ⌥1–⌥9 | 1–9 |
+| Open the tray | ⌥M | — |
+| Close the tray | — | Esc |
+| Show or hide Settings | ⌥/ | — |
+
+If you change your global shortcuts in **Settings → Shortcuts**, the tutorial uses your new key combinations. You can replay it from Settings or **Getting started**.
+
+In Settings, you can choose light or dark Liquid Glass and pick one of 20 menu bar icons. The default icon is called Offset.
+
+Click the app icon in the upper left of Settings for Thanks, Getting started, Changelog and Support.
+
+## FAQ
+
+### Can I show the same icon in more than one row?
+
+Yes. If Calendar is already in Work, drag it from **Discovered items** into Meetings and click **Apply**. You'll see Calendar in both rows.
+
+Dragging Calendar directly from Work to Meetings moves it out of Work.
+
+Icons from the same app appear and disappear together. You can place supported system icons in separate rows.
+
+### Does Cabinet need Screen Recording permission?
+
+No. Cabinet uses the app's own icon for [previews](docs/MENUBAR_APIS.md#using-cabinet-feature-entry-points-and-dependencies). It needs **Accessibility** access to show and hide menu bar items.
+
+If the icons don't change when you switch rows, open **Settings → Diagnostics** to check Accessibility access and menu bar status. You can also see what went wrong and copy a diagnostic report there.
 
 ## Build locally
 

@@ -2,51 +2,57 @@
 
 [English](MENUBAR_APIS.md) · 简体中文 · [返回 README](README.zh-CN.md)
 
-本文按 Cabinet 的功能介绍依赖接口，首先解释最核心的**项目发现、权限、可见性控制与恢复**，再介绍用户操作如何接入这些能力。通用 App 搭建、外观、图像绘制和打包细节不在本文范围内。
+屉先检查「辅助功能」权限，再读取菜单栏项目，确认每个项目属于哪个进程。切换行时，屉根据当前行和常驻图标算出哪些项目应该显示，再请 macOS 更新菜单栏。操作失败或应用退出时，屉会尝试恢复原来的显示状态。
 
-核心路径是：**辅助功能检查 → 发现并确认项目归属 → 按行配置计算允许集合 → 请求系统改变可见性 → 失败或退出时恢复。** 发现项目和改变可见性是两种能力；AX 权限并不意味着系统控制后端已经就绪。
+**读取图标信息和控制图标显示是两个独立的步骤。** 即使已经授予辅助功能权限，负责显示和隐藏图标的系统接口也可能还没准备好。
 
-核对日期：2026-12-07；项目目标为 macOS 27。源码链接对应当前仓库文件，行号随代码移动需要维护；本文不代表跨系统或设备兼容性认证。“公开”表示公开 SDK API；“混合”表示公开 API 使用未保证稳定的系统协议或拓扑；“私有”表示未公开框架或协议。两种语言的编号一一对应。
+本文只讨论菜单栏相关接口，不涉及应用搭建、外观、绘图和打包。中英文表格使用相同的编号，方便对照源码。
+
+- **公开**指 macOS SDK 公开的接口。
+- **混合**表示接口本身公开，但屉还依赖可能随系统版本变化的协议或元素层级。
+- **私有**指 Apple 未公开的框架或协议。
+
+本文针对 macOS 27，不能据此判断其他系统版本或设备是否兼容。接口说明于 2026-12-07 核对，源码链接于 2026-12-12 按开发分支复核。部分实现可能和最新发布版不同。
 
 ## 发现菜单栏项目与权限
 
-这一层回答“菜单栏中有哪些项目、分别属于谁”。读取项目元数据不等于获取图标像素，也不直接改变项目的可见性。
+读取菜单栏项目时，屉可以查到提供该项目的应用或系统进程。这个步骤不会截取图标，也不会改变它的显示状态。
 
 | 编号 | 功能 | 依赖接口 / 协议 | 性质 | 实现与审核要点 | 源码入口 |
 | --- | --- | --- | --- | --- | --- |
-| D01 | 确认辅助功能权限 | `AXIsProcessTrusted`、`AXIsProcessTrustedWithOptions` [A7](https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions) | 公开 | 检查并提示辅助功能权限，为发现流程提供前提。 提示异步，不会将当前返回值变为已授权；权限具备也不代表后端就绪。 | [CabinetModel.swift:73](../Sources/CabinetModel.swift#L73) |
-| D02 | 读取菜单栏项目元数据 | `AXUIElementCreateApplication`、`CopyAttributeValue`、`CopyMultipleAttributeValues`、`AXValueGetValue` [A8](https://developer.apple.com/documentation/applicationservices/axuielement_h) | 公开 | 读取项目角色、标识、名称和几何信息。 读取的是元素元数据，不是图标像素；目标进程失效或无响应要区分处理。 | [AXRead.swift:25](../Sources/Core/AXRead.swift#L25) |
-| D03 | 验证项目归属与有界遍历 | `AXUIElementGetAttributeValueCount`、`CopyAttributeValues`、`GetPid`、`SetMessagingTimeout` [A8](https://developer.apple.com/documentation/applicationservices/axuielement_h) | 公开 | 有界遍历子元素并验证所属进程。 当前 AXRead 超时为 0.15 秒；单次超时不是全扫描总耗时保证。避免把超时当空结果。 | [NativeMenuBarInventory.swift:272](../Sources/MenuBar/NativeMenuBarInventory.swift#L272) |
-| D04 | 发现附加菜单栏及代理项目 | `AXExtrasMenuBar`（SDK 的 `kAXExtrasMenuBarAttribute`）[H3]；MenuBarAgent / TextInputMenuAgent 树形态 | 混合 | 优先读取菜单栏附加项目，必要时检查代理渲染节点。 属性本身在公开头文件中；特定进程名、代理关系、树形态是系统实现细节，需校验而非假定。 | [NativeMenuBarInventory.swift:450](../Sources/MenuBar/NativeMenuBarInventory.swift#L450) |
+| D01 | 检查辅助功能权限 | `AXIsProcessTrusted`、`AXIsProcessTrustedWithOptions` [A7](https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions) | 公开 | 读取菜单栏项目前，屉会检查权限，必要时提示用户授权。提示框异步弹出，本次检查仍返回提示前的状态。授权后还要确认系统能否控制图标。 | [CabinetModel.swift:105](../Sources/CabinetModel.swift#L105) |
+| D02 | 读取菜单栏项目信息 | `AXUIElementCreateApplication`、`CopyAttributeValue`、`CopyMultipleAttributeValues`、`AXValueGetValue` [A8](https://developer.apple.com/documentation/applicationservices/axuielement_h) | 公开 | 读取项目的角色、标识、名称、位置和大小。这里不会读取图标像素。目标进程已经退出和暂时无响应需要分别处理。 | [AXRead.swift:25](../Sources/Core/AXRead.swift#L25) |
+| D03 | 限制遍历范围并核对所属进程 | `AXUIElementGetAttributeValueCount`、`CopyAttributeValues`、`GetPid`、`SetMessagingTimeout` [A8](https://developer.apple.com/documentation/applicationservices/axuielement_h) | 公开 | 屉限制每次读取的子元素数量，并核对它们所属的进程。AXRead 的 0.15 秒超时只适用于单次调用。完整扫描可能更久，调用超时也不能当作没有子元素。 | [NativeMenuBarInventory.swift:302](../Sources/MenuBar/Discovery/NativeMenuBarInventory.swift#L302) |
+| D04 | 查找菜单栏附加项和代理显示的图标 | `AXExtrasMenuBar`（SDK 的 `kAXExtrasMenuBarAttribute`）[H3]；MenuBarAgent / TextInputMenuAgent 树形态 | 混合 | 屉先读取菜单栏附加项，必要时检查负责渲染的代理节点。SDK 头文件公开了这个属性。进程名、代理关系和元素层级都可能变化，使用前需要核对。 | [NativeMenuBarInventory.swift:480](../Sources/MenuBar/Discovery/NativeMenuBarInventory.swift#L480) |
 
 ## 控制图标可见性与恢复
 
-这一层才决定哪些项目显示。普通应用主要按 bundle 允许集合处理，已识别系统项目使用数字映射；输入菜单另有通知与恢复路径。行、常驻项目与允许集合的计算属于屉的产品逻辑，不是 Apple 提供的“行管理 API”。
+屉根据当前行和常驻图标生成允许列表。应用按 bundle ID 区分，已识别的系统图标按数字编号区分。输入菜单另有一套通知和恢复机制。
 
 | 编号 | 功能 | 依赖接口 / 协议 | 性质 | 实现与审核要点 | 源码入口 |
 | --- | --- | --- | --- | --- | --- |
-| V01 | 接入系统可见性后端 | `dlopen`、`NSClassFromString`、`NSSelectorFromString`；MenuBarClientCore.framework | 私有目标 / 公开运行时工具 | 加载私有可见性后端。 公开的动态加载函数不使目标框架变成公开 API；版本与 selector 检查不保证 ABI 稳定。 | [NativeMenuBarVisibility.swift:197](../Sources/MenuBar/NativeMenuBarVisibility.swift#L197) |
-| V02 | 显示选中行及常驻项目，撤销限制 | `MBAssessmentModeConfiguration`、`MBAssessmentModeAssertion`；`initWithAllowedSystemItems:allowedBundleIdentifiers:`、`activateWithConfiguration:completionHandler:`、`invalidate` | 私有 | 按允许集合激活限制，并在恢复时撤销 assertion。 动态 Objective-C 调用涉及 ABI、block 生命周期和迟到回调；失败应释放限制，不应扩大隐藏范围。 | [NativeMenuBarVisibility.swift:199](../Sources/MenuBar/NativeMenuBarVisibility.swift#L199) |
-| V03 | 控制已识别的系统项目 | 系统项目数字映射（battery…controlCenter） | 项目映射 / 私有协议 | 把识别到的系统项目映射为后端允许集合中的数值。 当前可控值为 0–8；默认保留 0…255 的宽容集合。不是 Apple 公开枚举，不推断未知值。 | [NativeMenuBarSystemItem.swift:3](../Sources/MenuBar/NativeMenuBarSystemItem.swift#L3) |
-| V04 | 确认输入菜单是否可见 | `CFPreferencesCopyAppValue`、`CFPreferencesAppSynchronize`；`com.apple.TextInputMenu` 的 `visible` | 混合 | 读回输入菜单可见性，确认修改/恢复结果。 读取函数公开，系统域与键的语义没有公开稳定保证；不可把 nil 当 false。 | [NativeInputMenuVisibility.swift:197](../Sources/MenuBar/NativeInputMenuVisibility.swift#L197) |
-| V05 | 请求显示或隐藏输入菜单 | `DistributedNotificationCenter.postNotificationName`；`com.apple.controlcenter.setting.statusItemInsert/Remove` | 混合 / 未公开通知协议 | 请求系统显示或移除输入菜单，载荷 identifier 为 TextInputMenu。 发通知不等于成功；仅在当前支持条件下使用，随后读回确认。 | [NativeInputMenuVisibility.swift:210](../Sources/MenuBar/NativeInputMenuVisibility.swift#L210) |
-| V06 | 退出及中断后的输入菜单恢复 | `CFPreferencesSetAppValue`、`CFPreferencesAppSynchronize`（应用自身域） | 公开 + 项目恢复协议 | 在外部修改前保存输入菜单原值，恢复确认后清除记录。 不同于写入系统 visible 键；正常退出与中断后再启动都需考虑。 | [NativeInputMenuVisibility.swift:217](../Sources/MenuBar/NativeInputMenuVisibility.swift#L217) |
+| V01 | 加载控制图标显示的系统框架 | `dlopen`、`NSClassFromString`、`NSSelectorFromString`；MenuBarClientCore.framework | 私有目标 / 公开运行时工具 | 屉用公开的动态加载函数访问私有框架。即使核对了系统版本和 selector，仍需留意 ABI 变化。 | [NativeMenuBarVisibility.swift:198](../Sources/MenuBar/NativeMenuBarVisibility.swift#L198) |
+| V02 | 显示当前行和常驻图标，恢复时解除限制 | `MBAssessmentModeConfiguration`、`MBAssessmentModeAssertion`；`initWithAllowedSystemItems:allowedBundleIdentifiers:`、`activateWithConfiguration:completionHandler:`、`invalidate` | 私有 | 屉按允许列表启用限制，恢复时撤销 assertion。动态调用 Objective-C 接口时，要核对 ABI、确保 block 在回调前有效，并处理过期回调。操作失败时应解除限制，避免隐藏更多图标。 | [NativeMenuBarVisibility.swift:200](../Sources/MenuBar/NativeMenuBarVisibility.swift#L200) |
+| V03 | 控制已识别的系统图标 | 系统项目数字映射（battery…controlCenter） | 项目映射 / 私有协议 | 屉用数字标识系统图标。已确认可控制的值为 0 到 8，默认允许列表保留 0 到 255。这套映射没有公开的 Apple 枚举可查，不能据此推断其他数值的含义。 | [NativeMenuBarSystemItem.swift:3](../Sources/MenuBar/NativeMenuBarSystemItem.swift#L3) |
+| V04 | 确认输入菜单是否可见 | `CFPreferencesCopyAppValue`、`CFPreferencesAppSynchronize`；`com.apple.TextInputMenu` 的 `visible` | 混合 | 更改或恢复输入菜单后，屉会重新读取开关状态。读取接口公开，但系统偏好域和键的含义可能变化。nil 表示状态未知，不能当作 false。 | [NativeInputMenuVisibility.swift:26](../Sources/MenuBar/SystemItems/NativeInputMenuVisibility.swift#L26) · [SystemItemRecoveryRecord.swift:19](../Sources/MenuBar/SystemItems/SystemItemRecoveryRecord.swift#L19) |
+| V05 | 请求显示或隐藏输入菜单 | `DistributedNotificationCenter.postNotificationName`；`com.apple.controlcenter.setting.statusItemInsert/Remove` | 混合 / 未公开通知协议 | 满足支持条件时，屉发送通知，指定 identifier 为 TextInputMenu。系统收到请求后未必会执行，所以还要读取开关状态确认结果。 | [NativeInputMenuVisibility.swift:28](../Sources/MenuBar/SystemItems/NativeInputMenuVisibility.swift#L28) |
+| V06 | 退出或重启后恢复输入菜单 | `CFPreferencesSetAppValue`、`CFPreferencesAppSynchronize`（应用自身域） | 公开 + 项目恢复协议 | 更改输入菜单前，屉会把原值存进自己的偏好设置，确认恢复后才清除记录。保存记录不会改写系统的 visible 键。正常退出和意外退出后重新启动时都要检查恢复情况。 | [SystemItemRecoveryRecord.swift:11](../Sources/MenuBar/SystemItems/SystemItemRecoveryRecord.swift#L11) |
 
 ## 使用屉的功能：操作入口与依赖
 
-这些接口把用户操作接入上述核心路径。表中特别区分系统 API 和屉自己的规则，避免将一种实现方案误认为系统提供的功能。
+下表按操作列出屉调用的接口和对应的源码位置。
 
 | 编号 | 功能 | 依赖接口 / 协议 | 性质 | 实现与审核要点 | 源码入口 |
 | --- | --- | --- | --- | --- | --- |
-| F01 | 菜单栏点击切行与打开托盘 | `NSStatusBar.system.statusItem(withLength:)`、`NSStatusItem.button` [A1](https://developer.apple.com/documentation/appkit/nsstatusbar) | 公开 | 创建屉自己的菜单栏入口。 保留 status item；不能用它控制其他应用的图标。 | [CabinetApp.swift:39](../Sources/CabinetApp.swift#L39) |
-| F02 | 区分左键、右键和 Control 点击 | `NSControl.sendAction(on:)`、`NSEvent.type / modifierFlags` | 公开 | 按钮监听左右键松开；Control 点击也打开托盘。 在 mouseUp 处理，不在按下时提前切行；不是全局事件拦截。 | [CabinetApp.swift:42](../Sources/CabinetApp.swift#L42) |
-| F03 | 隐藏屉自己的菜单栏入口 | `NSStatusItem.isVisible` | 公开 | 按设置隐藏或显示屉自己的入口。 这与私有后端控制其他项目不同；注意自动保存偏好触发重入。 | [CabinetApp.swift:97](../Sources/CabinetApp.swift#L97) |
-| F04 | 全局快捷键：切行、托盘、设置 | `RegisterEventHotKey`、`UnregisterEventHotKey`、`InstallEventHandler` [H4] | 公开 Carbon | 注册指定组合键；检查冲突与注册失败，先注册新键再撤销旧键，不使用全局 CGEventTap。 | [CabinetShortcuts.swift:118](../Sources/Settings/CabinetShortcuts.swift#L118) |
-| F05 | 托盘内键盘切行与关闭 | `NSResponder.keyDown(with:)`、`NSEvent.keyCode / modifierFlags / isARepeat` | 公开 | 处理 Tab、Shift+Tab、方向键、数字键与 Esc；这是窗口内事件，不是全局快捷键。行选择仍由应用导航逻辑执行。 | [MenuBarRowsView.swift:161](../Sources/MenuBar/MenuBarRowsView.swift#L161) |
-| F06 | 下一行、上一行、跳过隐藏行、显示全部 | `MenuBarRowNavigator.submit` → `MenuBarService.switchRow / resetLayout` | 项目逻辑，最终依赖 V01–V06 | macOS 没有“菜单栏行”接口。屉计算目标行与允许集合、排队执行；显示全部撤销限制，不是把图标逐个搬回原位。 | [MenuBarRowNavigator.swift:16](../Sources/MenuBar/MenuBarRowNavigator.swift#L16) |
-| F07 | 设置页跨行移动与排序 | `NSItemProvider`、`Transferable`、`UTType`、`NSDraggingDestination`、`NSDraggingInfo` | 公开 + 项目归属逻辑 | 拖放载荷包含来源行；跨行移动修改草稿并在应用后生效，不是在系统菜单栏中物理拖动。prepare 阶段关闭系统落位动画。 | [MenuBarItemDrag.swift:8](../Sources/Settings/MenuBarItemDrag.swift#L8) |
-| F08 | 让用户识别已发现的应用项目 | `NSRunningApplication.icon`、`NSWorkspace.urlForApplication / icon(forFile:)` | 公开 | 用应用图标辅助识别归属；不是菜单栏实时像素。当前预览路径不请求屏幕录制权限。 | [MenuBarIconCache.swift:65](../Sources/MenuBar/MenuBarIconCache.swift#L65) |
-| F09 | 识别当前输入法，而非只显示宿主 | `TISCopyCurrentKeyboardInputSource`、`TISGetInputSourceProperty` [H1] | 公开 Carbon | 按当前输入源 ID 识别并查找图像，不能只按宿主缓存。IconRef 回退使用的 NSImage(iconRef:) 自 macOS 11 起弃用 [H2]。 | [MenuBarSystemIcons.swift:125](../Sources/MenuBar/MenuBarSystemIcons.swift#L125) |
+| F01 | 创建屉的菜单栏图标 | `NSStatusBar.system.statusItem(withLength:)`、`NSStatusItem.button` [A1](https://developer.apple.com/documentation/appkit/nsstatusbar) | 公开 | 屉创建并保留自己的状态栏项目。这个接口只能管理屉自己的图标，无法控制其他应用的图标。 | [CabinetApp.swift:40](../Sources/CabinetApp.swift#L40) |
+| F02 | 点击切行，右键打开托盘 | `NSControl.sendAction(on:)`、`NSEvent.type / modifierFlags` | 公开 | 屉只处理自己图标上的鼠标事件。松开左键时切到下一行，松开右键或按住 Control 点击时打开托盘。 | [CabinetApp.swift:43](../Sources/CabinetApp.swift#L43) |
+| F03 | 显示或隐藏屉自己的图标 | `NSStatusItem.isVisible` | 公开 | 屉根据设置切换自身图标的显示状态。控制其他应用的图标另用私有接口。系统自动保存偏好设置时可能再次触发更新，需防止重入。 | [CabinetApp.swift:115](../Sources/CabinetApp.swift#L115) |
+| F04 | 切换行、托盘和设置的全局快捷键 | `RegisterEventHotKey`、`UnregisterEventHotKey`、`InstallEventHandler` [H4]、`CGEvent.tapCreate` | 公开 Carbon 与 Core Graphics | 屉通过 Carbon 注册普通快捷键。如果组合键要区分左、右修饰键，屉会在当前会话中监听按键按下和松开事件。这需要辅助功能权限。 | [CabinetShortcuts.swift:168](../Sources/Shortcuts/CabinetShortcuts.swift#L168) · [ShortcutEventMonitor.swift:18](../Sources/Shortcuts/ShortcutEventMonitor.swift#L18) |
+| F05 | 在托盘中切换行或关闭托盘 | `NSResponder.keyDown(with:)`、`NSEvent.keyCode / modifierFlags / isARepeat` | 公开 | 托盘窗口在本地处理按键。Tab、Shift-Tab 和上下箭头用于切行，数字键选行，Esc 关闭托盘。选中哪一行仍由屉的导航逻辑决定。 | [MenuBarRowsView.swift:205](../Sources/MenuBar/Tray/MenuBarRowsView.swift#L205) |
+| F06 | 切换行、跳过隐藏行或显示全部图标 | `MenuBarRowNavigator.submit` → `MenuBarService.switchRow / resetLayout` | 项目逻辑，最终依赖 V01–V06 | macOS 没有直接管理菜单栏行的接口。屉计算目标行和允许显示的项目，再依次执行请求。选择「显示全部图标」会解除限制，无需逐个移动图标。 | [MenuBarRowNavigator.swift:32](../Sources/MenuBar/MenuBarRowNavigator.swift#L32) |
+| F07 | 在设置中移动图标和调整顺序 | `NSItemProvider`、`Transferable`、`UTType`、`NSDraggingDestination`、`NSDraggingInfo` | 公开 + 项目归属逻辑 | 拖放数据带有来源行。跨行拖动先更新草稿，点击「应用」后才生效。拖动过程不会移动系统菜单栏里的图标。屉在 prepare 阶段关闭系统的落位动画。 | [MenuBarItemDrag.swift:8](../Sources/Settings/MenuBarItemDrag.swift#L8) |
+| F08 | 用应用图标标明项目归属 | `NSRunningApplication.icon`、`NSWorkspace.urlForApplication / icon(forFile:)` | 公开 | 预览使用应用自带的图标，不会截取菜单栏画面，也无需屏幕录制权限。 | [MenuBarIconCache.swift:69](../Sources/MenuBar/MenuBarIconCache.swift#L69) |
+| F09 | 识别当前输入源 | `TISCopyCurrentKeyboardInputSource`、`TISGetInputSourceProperty` [H1] | 公开 Carbon | 同一个宿主进程可以对应多个输入源。屉按当前输入源的 ID 查找和缓存图标。IconRef 回退路径使用的 NSImage(iconRef:) 自 macOS 11 起已弃用 [H2]。 | [MenuBarSystemIcons.swift:133](../Sources/MenuBar/MenuBarSystemIcons.swift#L133) |
 
 ## 接口资料与 SDK 核对
 

@@ -9,7 +9,7 @@
 <p align="center">
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-15803d?style=flat&amp;labelColor=1c2030" alt="许可：MIT" height="26"></a>
   <a href="#本地构建"><img src="https://img.shields.io/badge/macOS-27-2c3246?style=flat&amp;labelColor=1c2030" alt="macOS 27" height="26"></a>
-  <a href="https://q1ngsong.github.io/Cabinet/"><img src="https://img.shields.io/badge/Website-1c2030?style=flat" alt="网站" height="26"></a>
+  <a href="https://q1ngsong.github.io/Cabinet/zh.html"><img src="https://img.shields.io/badge/Website-1c2030?style=flat" alt="网站" height="26"></a>
   <a href="https://github.com/Q1ngSong/Cabinet/releases" title="所有版本的全部 Release 附件累计下载次数"><img src="https://img.shields.io/github/downloads/Q1ngSong/Cabinet/total?style=flat&amp;label=%E4%B8%8B%E8%BD%BD%E9%87%8F&amp;color=4c8dff&amp;labelColor=1c2030" alt="发行附件下载量" height="26"></a>
   <a href="https://github.com/Q1ngSong/Cabinet/releases"><img src="https://img.shields.io/badge/All%20releases-1c2030?style=flat" alt="所有版本" height="26"></a>
   <a href="#使用"><img src="https://img.shields.io/badge/Quick%20start-1c2030?style=flat" alt="快速上手" height="26"></a>
@@ -18,50 +18,79 @@
   <a href="README.zh-CN.md" title="简体中文 README"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-7c3aed?style=flat" alt="简体中文" height="26"></a>
 </p>
 
-屉是面向 macOS 27 的轻量菜单栏工具，把图标整理成不同的行，需要时再切换。
+屉（Cabinet）是个开源的 Mac 菜单栏小工具。把图标分成多行后，点一下屉就能切到下一行，也可以用快捷键直接选行。
+
+[下载最新版](https://github.com/Q1ngSong/Cabinet/releases/latest) · [首次安装](#首次安装)
 
 > 🎉 **[屉 1.1.0](https://github.com/Q1ngSong/Cabinet/releases/tag/v1.1.0)**
-> 新增交互式快捷键教程，改善图标读取，并在 Beta 功能测试中提供可选的通知中心兼容补丁。
+> 新教程可以带你练习快捷键，菜单栏图标的识别也更稳定了。想试试点击日期打开通知中心，可以在「Beta 功能测试」里开启「通知中心联动（Beta）」。
 
 ## 演示
 
-选中哪一行，菜单栏就只显示该行的图标，以及设定的常驻图标。
+工作用的图标收进一屉，听歌、聊天用的收进另一屉，控制和时钟就摆在柜面上，一直都能看见。
 
-[![屉菜单栏分组：选中工作行，常驻图标保持可见，并展示鼠标操作和快捷键](../public/assets/images/cabinet-demo-zh-CN.png)](https://q1ngsong.github.io/Cabinet/zh.html#demo)
+[![当前选中「工作」行，常驻图标仍在菜单栏上。旁边展示了鼠标操作和默认快捷键。](../public/assets/images/cabinet-demo-zh-CN.png)](https://q1ngsong.github.io/Cabinet/zh.html#demo)
 
-[观看菜单栏操作演示](https://q1ngsong.github.io/Cabinet/zh.html#demo)
+[看一段演示](https://q1ngsong.github.io/Cabinet/zh.html#demo) · [对比其他菜单栏工具](https://q1ngsong.github.io/Cabinet/zh.html#comparison)
 
 ## 下载
 
-[GitHub Releases](https://github.com/Q1ngSong/Cabinet/releases) · macOS 27 · Apple Silicon
+[下载最新版 DMG](https://github.com/Q1ngSong/Cabinet/releases/latest)，适用于搭载 Apple 芯片、运行 macOS 27 的 Mac。
 
 ### 首次安装
 
-屉是个人维护的开源项目。目前我们无力承担 Apple 开发者计划的年费，因此屉尚无 Apple 颁发的 Developer ID 签名，也未经过 Apple 公证。
+屉由个人维护，暂时还负担不起 Apple 开发者计划的年费。这个版本没有 Developer ID 签名，也没有经过 Apple 公证。
 
-1. 从上方官方 GitHub Releases 下载，打开 DMG，将屉拖入「应用程序」，然后尝试打开一次。
-2. 如果 macOS 提示无法验证开发者，或 Apple 无法检查 App 是否包含恶意软件，请前往 **系统设置 → 隐私与安全性 → 仍要打开**，按提示确认打开屉。具体操作可参考 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。
-3. 打开屉后，跟随首次使用引导，或在「诊断」中授予管理菜单栏所需的辅助功能权限。这与首次运行许可是两项独立操作。
+1. 打开 DMG，把屉拖进「应用程序」，再从「应用程序」双击打开。
+2. 如果 macOS 提示无法验证开发者，或无法检查应用是否含有恶意软件，请先确认你信任下载来源，再到「系统设置 → 隐私与安全性」点「仍要打开」。具体步骤见 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。
+3. 首次打开屉后，还要单独授予「辅助功能」权限，屉才能管理菜单栏图标。可以跟着教程设置，也可以稍后到设置的「诊断」里授权。
 
-屉采用 [MIT 开源许可证](../LICENSE)，源代码公开，供所有人审阅与审计，也欢迎按公开的构建方法自行构建。我们坚决抵制任何形式的恶意代码。
+屉采用 [MIT 许可证](../LICENSE)。你也可以[查看源码](../Sources)，[在本地构建](#本地构建)。
 
 ## 使用
 
-- 跟随教程开启辅助功能权限，练习 ⌥M 打开托盘、⌥← / ⌥→ 不展开托盘直接切行，以及 ⌥ + 数字直选行。教程会跟随当前快捷键，可从设置或快速上手中回顾。
-- 把图标放进不同的行；未加入任何行的项目保持原有可见性。
-- 左键点击唯一的屉菜单栏图标切换下一行，右键打开托盘。
-- 菜单栏设置内提供 20 款实心图标，默认「错屉」，左上角使用同一造型的彩色标识。
-- 诊断页集中显示辅助功能权限、运行状态、具体失败原因，提供重新检查及复制诊断信息。
-- 在设置中跨行拖动图标进行移动，同一行内拖动排序，点击「应用」统一保存。
-- 快捷键页提供「打开菜单栏托盘」「打开或关闭设置」「切换到下一行」「切换到上一行」。
-- 托盘采用原生图标行与浅深液态玻璃效果；Tab / ↓ 下一行，Shift-Tab / ↑ 上一行，1–9 直选，Esc 关闭。
-- 设置只保留黑白液态玻璃、语言、登录启动及必要权限。
-- 左上角应用图标打开「致谢、快速上手、更新日志、支持」。
-- 「显示全部图标」暂停隐藏；正常退出恢复图标。输入菜单还有跨启动的恢复记录。
+可以跟随我们的引导体验：
 
-行名可以双击重命名，Return 确认、Esc 取消，点「应用」保存。名称跟随行排序；页面底部的使用提示可以收起并记住状态。
+1. 打开「设置 → 菜单栏」，双击行名，把前两行分别改成「工作」和「闲暇」。按 Return 确认，按 Esc 取消。
+2. 从「已发现的项目」里把图标拖进相应的行。想常驻菜单栏的图标留在原处就好。在行内拖动可以调整顺序，排好后点「应用」。
+3. 按 **⌥1** 切到「工作」，按 **⌥2** 切到「闲暇」。也可以点击屉的菜单栏图标切到下一行，右键点击打开托盘。
 
-## 功能更新计划
+一时想不起图标收在哪一行了？先点「显示全部图标」，用完再选一行。原来的分组和顺序都会保留。
+
+正常退出时，屉会把菜单栏恢复原样。如果屉意外退出，下次打开时会尝试恢复输入菜单。
+
+### 默认快捷键
+
+| 操作 | 全局快捷键 | 托盘打开时 |
+| --- | --- | --- |
+| 上一行 | ⌥← | ↑ 或 Shift-Tab |
+| 下一行 | ⌥→ | ↓ 或 Tab |
+| 直达指定行 | ⌥1–⌥9 | 1–9 |
+| 打开托盘 | ⌥M | — |
+| 关闭托盘 | — | Esc |
+| 打开或关闭设置 | ⌥/ | — |
+
+在「设置 → 快捷键」里改了全局快捷键，教程也会跟着改。想再练一遍，可以从设置或「快速上手」重新打开教程。
+
+设置里有浅色和深色两种液态玻璃外观，还有 20 款菜单栏图标可选。默认那款叫「错屉」。
+
+点设置窗口左上角的应用图标，可以找到「致谢」「快速上手」「更新日志」和「支持」。
+
+## 常见问题
+
+### 同一个图标可以放进多行吗？
+
+可以。比如日历已经放在「工作」里，开会时也要用。只要从「已发现的项目」里把日历再拖到「会议」，点「应用」，两行里就都有日历了。
+
+如果直接把日历从「工作」拖到「会议」，它就从「工作」里移走了。
+
+同一个应用的多个图标会一起显示或隐藏。屉支持的系统图标可以单独分组。
+
+### 屉需要屏幕录制权限吗？
+
+不需要。[图标预览](MENUBAR_APIS.zh-CN.md#使用屉的功能操作入口与依赖)用的是应用自带的图标。屉需要「辅助功能」权限来显示和隐藏菜单栏图标。
+
+如果切换后图标没变，可以打开「诊断」，检查辅助功能权限和菜单栏状态。这里也能查看出错原因、复制诊断信息。
 
 ## 本地构建
 
