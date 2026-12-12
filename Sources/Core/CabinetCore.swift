@@ -6,7 +6,7 @@ enum AppIdentity {
     static var displayName: String { L10n.text("app.name") }
     static var brandName: String { L10n.text("app.brandName") }
     @MainActor static let brandImage: NSImage = {
-        let url = Bundle.module.url(forResource: "mark", withExtension: "svg", subdirectory: "Help/assets")!
+        let url = Bundle.cabinetResources.url(forResource: "mark", withExtension: "svg", subdirectory: "Help/assets")!
         let image = NSImage(contentsOf: url)!
         image.size = NSSize(width: 26, height: 26)
         return image

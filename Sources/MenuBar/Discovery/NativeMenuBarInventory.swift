@@ -107,11 +107,12 @@ enum NativeMenuBarInventory {
                               cancelled: Task.isCancelled, isRunning: processExists)
         let systemHosts = owners.filter { $0.bundleID?.lowercased() == "com.apple.systemuiserver" && processExists($0.pid) }
         if systemHosts.count == 1, !Task.isCancelled {
-            let extras = await withTaskGroup(of: [NativeMenuExtra: NativeMenuExtraAPI.Reading].self) { group in
-                group.addTask { NativeMenuExtraInventory.read() }
-                return await group.next() ?? [:]
+            // A hung SystemUIServer must not stall discovery; unread extras stay out of this scan.
+            let extras = await NativeMenuExtraInventory.read(timeout: .seconds(1))
+            if extras == nil, !Task.isCancelled {
+                result.diagnostics.append("SystemUIServer menu extras did not answer in time.")
             }
-            if !Task.isCancelled, processExists(systemHosts[0].pid) {
+            if let extras, !Task.isCancelled, processExists(systemHosts[0].pid) {
                 result = NativeMenuExtraInventory.include(in: result, host: systemHosts[0], readings: extras)
             }
         }

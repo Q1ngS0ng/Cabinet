@@ -62,6 +62,10 @@ final class CabinetDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             navigate(.jump(row))
         }
         model.showTutorial = { [weak self] in self?.showTutorial() }
+        model.previewTrayAnimation = { [weak self] in
+            guard let self else { return }
+            tray.preview(at: statusItem?.isVisible == true ? statusItem?.button : nil)
+        }
         model.shortcuts.start(); model.service.start()
         model.notificationCenterLink.start(enabled: model.notificationCenterLinkEnabled)
         model.updates.start()

@@ -31,7 +31,7 @@ struct HelpSheet: View {
 }
 
 enum HelpResources {
-    static var directory: URL? { Bundle.module.url(forResource: "Help", withExtension: nil) }
+    static var directory: URL? { Bundle.cabinetResources.url(forResource: "Help", withExtension: nil) }
 
     static var index: URL? { directory?.appendingPathComponent("index.html") }
 

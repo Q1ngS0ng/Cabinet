@@ -26,6 +26,7 @@ final class NativeMenuBarRowsSettingsModel {
     @ObservationIgnored let icons: MenuBarIconCache
     @ObservationIgnored private var observation: Task<Void, Never>?
     @ObservationIgnored private var refreshPending = false
+    @ObservationIgnored private let refreshResults = Broadcaster<Void>()
     @ObservationIgnored private var stopped = false
     @ObservationIgnored private var inventoryRevision: Int?
     @ObservationIgnored private var rowSelection: Task<Bool, Never>?
@@ -61,6 +62,7 @@ final class NativeMenuBarRowsSettingsModel {
     /// Pending UI work must not restart discovery after application shutdown begins.
     func stop() {
         stopped = true
+        refreshResults.finish()
         rowSelection?.cancel()
         setVisible(false)
     }
@@ -127,13 +129,30 @@ final class NativeMenuBarRowsSettingsModel {
                             isVisible: false, canMove: false)]
     }
 
+    /// Only diagnostics waits. The navigator's refresh callback must return before Apply can finish.
+    func refreshForDiagnostics() async -> Bool {
+        guard !stopped, !Task.isCancelled else { return false }
+        while loading || applying {
+            var results = refreshResults.stream(bufferingNewest: 1).makeAsyncIterator()
+            if await results.next() != nil { return !stopped && !Task.isCancelled }
+            // Reopening the window can replace a cancelled observation with a new scan.
+            guard observation != nil, !stopped, !Task.isCancelled else { return false }
+        }
+        await refresh()
+        return !stopped && !Task.isCancelled
+    }
+
     func refresh() async {
-        guard !stopped, !Task.isCancelled else { return }
+        guard !stopped, !Task.isCancelled else {
+            if !loading && !applying { refreshResults.finish() }
+            return
+        }
         guard !loading, !applying else { refreshPending = true; return }
         refreshPending = false
         loading = true
         defer {
             loading = false
+            if !applying { refreshResults.finish() }
             if refreshPending {
                 refreshPending = false
                 Task { [weak self] in await self?.refresh() }
@@ -141,7 +160,7 @@ final class NativeMenuBarRowsSettingsModel {
         }
         if service.isAvailable { service.start() }
         let found = await service.inventory()
-        guard !Task.isCancelled else { return }
+        guard !stopped, !Task.isCancelled else { return }
         inventoryRevision = service.inventoryRevision
         icons.rememberApplications(in: found)
         // Native discovery migrates old per-item keys; retain a draft only after a user edit.
@@ -170,6 +189,7 @@ final class NativeMenuBarRowsSettingsModel {
             }
         }
         images = refreshedImages
+        if !applying { refreshResults.send(()) }
     }
 
     func refreshLanguage() { unavailableReason = service.unavailableReason }

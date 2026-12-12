@@ -2,12 +2,12 @@
 import PackageDescription
 import Foundation
 
-let excluded = try FileManager.default.contentsOfDirectory(atPath: Context.packageDirectory)
-    .filter { !["Sources", "Localization", "Package.swift"].contains($0) }
 var targets: [Target] = [
     .executableTarget(name: "Cabinet", dependencies: [.product(name: "Sparkle", package: "Sparkle")],
-                      path: ".", exclude: excluded,
-                      resources: [.copy("Localization"), .copy("Sources/Resources/Help"), .copy("Sources/Resources/MenuBarIcons")],
+                      // Only Sources is watched for structural changes; a root path would make every
+                      // build scan local records and caches in the checkout.
+                      path: "Sources",
+                      resources: [.copy("Resources/Localization"), .copy("Resources/Help"), .copy("Resources/MenuBarIcons")],
                       linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])])
 ]
 if FileManager.default.fileExists(atPath: Context.packageDirectory + "/Tests/CabinetTests") {

@@ -2,6 +2,7 @@ import AppKit
 
 /// Fixed light and dark Liquid Glass colors for the native tray.
 @MainActor struct MenuBarTrayPaint {
+    nonisolated static let cornerRadius: CGFloat = 23
     let dark: Bool
     let strong = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
     let opaque = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
@@ -32,7 +33,7 @@ import AppKit
         wantsLayer = true; clipsToBounds = false
         if !row {
             wash.wantsLayer = true
-            glass.style = .regular; glass.cornerRadius = 23
+            glass.style = .regular; glass.cornerRadius = MenuBarTrayPaint.cornerRadius
             glass.contentView = wash; addSubview(glass)
         }
         setAccessibilityElement(false)
@@ -48,7 +49,7 @@ import AppKit
             glass.isHidden = solid
             wash.layer?.backgroundColor = paint.surface.withAlphaComponent(paint.dark ? 0.74 : 0.68).cgColor
             layer?.backgroundColor = solid ? paint.surface.cgColor : nil
-            layer?.cornerRadius = 23; layer?.cornerCurve = .continuous
+            layer?.cornerRadius = MenuBarTrayPaint.cornerRadius; layer?.cornerCurve = .continuous
             layer?.borderWidth = paint.strong ? 1.5 : 0
             layer?.borderColor = paint.ink.cgColor
         }

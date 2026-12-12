@@ -15,7 +15,7 @@ struct NativeMenuBarRowsSettingsPage: View {
     @ViewState private var hoveredRowActions: UUID?
     @ViewState private var rowActionFrames: [UUID: CGRect] = [:]
     @ViewState private var rowViewport: CGRect = .zero
-    @ViewState private var inventoryFrame: CGRect = .zero
+    @ViewState private var inventoryHeight: CGFloat = 0
     @ViewState private var searchExpanded = false
     @ViewState private var itemDrag = MenuBarItemDragSession()
     @FocusState private var searchFocused: Bool
@@ -55,7 +55,7 @@ struct NativeMenuBarRowsSettingsPage: View {
                             inventory.padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 20)
                                 .background(SettingsSurface.content)
                                 .overlay(alignment: .bottom) { Divider().padding(.horizontal, 24) }
-                                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { inventoryFrame = $0 }
+                                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { inventoryHeight = $0 }
                         }
                     }
                 }
@@ -187,7 +187,8 @@ struct NativeMenuBarRowsSettingsPage: View {
     }
 
     private var visibleRowViewport: CGRect {
-        let top = min(rowViewport.maxY, max(inventoryFrame.maxY, rowViewport.minY + inventoryFrame.height))
+        // Before pinning, the rows already start below the inventory. Only its pinned height clips drops.
+        let top = min(rowViewport.maxY, rowViewport.minY + inventoryHeight)
         return CGRect(x: rowViewport.minX, y: top, width: rowViewport.width, height: max(0, rowViewport.maxY - top))
     }
 
@@ -308,7 +309,8 @@ struct NativeMenuBarRowsSettingsPage: View {
         return HStack(spacing: 6) {
             Group {
                 if let image = model.images[item.id] {
-                    Image(decorative: MenuBarTrayView.templateImage(image, color: colorScheme == .dark ? .white : .black) ?? image, scale: 2).resizable().scaledToFit().frame(width: iconSize, height: iconSize)
+                    ItemArtwork(image: image, colorScheme: colorScheme).equatable()
+                        .scaledToFit().frame(width: iconSize, height: iconSize)
                         .frame(width: 24, height: 24)
                 } else {
                     Image(systemName: "app").font(.system(size: iconSize)).frame(width: 24, height: 24)
@@ -364,5 +366,16 @@ struct NativeMenuBarRowsSettingsPage: View {
             guard alert.runModal() == .alertFirstButtonReturn, draft == model.draft else { return }
         }
         model.removeRow(at: row)
+    }
+}
+
+/// Reuse the tinted artwork while scrolling or hovering over adjacent items.
+private struct ItemArtwork: View, Equatable {
+    let image: CGImage
+    let colorScheme: ColorScheme
+
+    var body: some View {
+        let tinted = MenuBarTrayView.templateImage(image, color: colorScheme == .dark ? .white : .black)
+        Image(decorative: tinted ?? image, scale: 2).resizable()
     }
 }

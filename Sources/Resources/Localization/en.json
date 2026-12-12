@@ -58,7 +58,6 @@
     "rows.settings.nativeResetDone": "All icons are shown. Row hiding stays paused until you select a row or apply a configuration again.",
     "menuBar.native.unavailable": "Native menu-bar visibility is unavailable. Check Accessibility access and that the Mac is unlocked.",
     "menuBar.native.failed": "Could not apply menu-bar visibility. Your rows are kept; try again.",
-    "menuBar.native.inputMenuFailed": "Input menu visibility could not be confirmed, so row hiding is paused. Your rows are kept; try again.",
     "menuBar.native.unidentified": "Hiding is paused because some menu bar icons have an unverified app identity. Check that their apps are properly installed, then try again.",
     "menuBar.native.incomplete": "The menu-bar app list is not ready. Wait a moment and try again.",
     "rows.settings.nativeSystemItem": "This system icon can be assigned to rows independently.",
@@ -81,6 +80,13 @@
     "settings.appearance": "Appearance",
     "settings.light": "Light",
     "settings.dark": "Dark",
+    "settings.trayAnimation": "Tray animation",
+    "settings.trayAnimation.effect": "Effect",
+    "settings.trayAnimation.genie": "Genie",
+    "settings.trayAnimation.none": "None",
+    "settings.trayAnimation.duration": "Duration",
+    "settings.trayAnimation.hint": "Opening and closing share this effect and duration, including the shortcut and Preview. Reduce Motion disables animation.",
+    "settings.trayAnimation.preview": "Preview",
     "settings.preferences": "Preferences",
     "settings.language": "Language",
     "settings.launchAtLogin": "Launch Cabinet at login",
@@ -92,7 +98,6 @@
     "shortcuts.selectRow": "Switch to row {0}",
     "shortcuts.namedRow": "{0} (row {1})",
     "shortcuts.rowHint": "Option + 1–9 selects rows in Settings order, including hidden rows. Custom shortcuts follow their rows when reordered. Hidden rows remain skipped by normal cycling.",
-    "tray.rows.hiddenSelection": "Current: {0} (hidden row)",
     "shortcuts.hint": "Click a shortcut to record. Press Esc to cancel.",
     "diagnostics.result": "Check result",
     "diagnostics.checkStatus": "Check Cabinet status",
@@ -320,7 +325,20 @@
     "tutorial.trayNotNeeded": "The tray is closed. Shortcuts still switch the menu bar.",
     "tutorial.referenceTray": "{0} · Tray reference",
     "rows.settings.timeMachineName": "Time Machine",
-    "menuBar.native.systemItemFailed": "Could not manage the %@ menu icon. Other menu bar rows continue to work."
+    "menuBar.native.systemItemFailed": "Could not manage the {0} menu icon. Other menu bar rows continue to work.",
+    "shortcuts.modifier.left": "L{0}",
+    "shortcuts.modifier.right": "R{0}",
+    "shortcuts.modifier.both": "L+R{0}",
+    "shortcuts.modifier.unknown": "?{0}",
+    "shortcuts.matchMode": "Match by",
+    "shortcuts.functional": "Function",
+    "shortcuts.physical": "Key position",
+    "shortcuts.functionalHint": "Either side works. The number row and keypad share the same digits.",
+    "shortcuts.physicalHint": "Use the exact keys you press, including the side of each modifier. Requires Accessibility access.",
+    "shortcuts.sideUnknown": "Couldn’t identify the modifier side. Try again or choose Function.",
+    "shortcuts.sideUnavailable": "Key position unavailable. Check Accessibility access in Diagnostics.",
+    "shortcuts.keypad": "Num {0}",
+    "shortcuts.digitAliasUnavailable": "The other number key is in use. Only the original key works for this shortcut."
   },
   "guide": {
     "source": "README.md",
@@ -331,7 +349,7 @@
       },
       {
         "title": "Shortcuts",
-        "markdown": "### 2.1 Four common actions\n\nOpen **Shortcuts** in the sidebar to view or change your current bindings. Existing bindings are preserved, so **the combinations shown there take precedence**. Fresh installations use these defaults:\n\n| Action | Initial default | Purpose |\n| --- | --- | --- |\n| **Open tray** | **Option+M** | Show or hide the row tray |\n| **Next row** | **Option+→** | Select the next visible row |\n| **Previous row** | **Option+←** | Select the previous visible row |\n| **Open Settings** | **Option+/** | Show or hide Settings |\n\n**Option (⌥)** is the default modifier for all four actions; either the left or right Option key works. You can choose different combinations in Shortcuts.\n\n**Next row** and **Previous row** wrap around and skip hidden rows. **Open Settings** brings the window onto the current desktop. Press it again when Settings is focused to close it. Closing Settings preserves unapplied edits.\n\n### 2.2 Jump directly to a row\n\nPress **Option (⌥) + 1–9** to select a row in Menu bar settings order, without opening the tray first. For example, **Option + 2** selects the second row in Settings. Either the left or right Option key works.\n\nIn **Shortcuts**, expand **Jump to row n** to view or customize each row’s binding. Unnamed rows appear as “Switch to row 3”; renamed rows include their position, such as “Work (row 2)”. The first nine rows have default number shortcuts. Additional rows can be assigned custom combinations.\n\n**Hidden means skipped during everyday cycling, not inaccessible.** A direct shortcut can select a hidden row and show its menu bar icons without changing its hidden setting or adding it to the tray. Next row and Previous row still cycle only through visible rows afterward.\n\nAfter adding, deleting or reordering rows, choose **Apply** to update the shortcut list. Default number shortcuts follow the new row order; custom bindings move with their original rows. Deleting a row also removes its shortcut.\n\n### 2.3 Change a shortcut\n\nClick an action’s shortcut recorder, then press the new combination. Press **Esc** to cancel. To edit a row’s binding, first expand **Jump to row n**. Global shortcuts need at least one of **Command, Option or Control**. The page reports duplicate bindings or registration failures so you can choose another combination.\n\nEach action can be reset to its default. Before hiding Cabinet’s menu bar icon, check that **Open tray** and **Open Settings** work as expected.\n\n### 2.4 Use the tray with the keyboard\n\nAfter opening the tray with a right-click or shortcut:\n\n- **Tab / ↓** selects the next visible row.\n- **Shift+Tab / ↑** selects the previous visible row.\n- **1–9** selects the row with that number in the tray.\n- **Esc** closes the tray.\n\nHidden rows are omitted from the tray and skipped during cycling. Plain number keys in the tray select visible rows only; use **Option + row number** or a row’s custom shortcut to reach a hidden row."
+        "markdown": "### 2.1 Four common actions\n\nOpen **Shortcuts** in the sidebar to view or change your current bindings. Existing bindings are preserved, so **the combinations shown there take precedence**. Fresh installations use these defaults:\n\n| Action | Initial default | Purpose |\n| --- | --- | --- |\n| **Open tray** | **Option+M** | Show or hide the row tray |\n| **Next row** | **Option+→** | Select the next visible row |\n| **Previous row** | **Option+←** | Select the previous visible row |\n| **Open Settings** | **Option+/** | Show or hide Settings |\n\n**Option (⌥)** is the default modifier for all four actions; either the left or right Option key works. You can choose different combinations in Shortcuts.\n\n**Next row** and **Previous row** wrap around and skip hidden rows. **Open Settings** brings the window onto the current desktop. Press it again when Settings is focused to close it. Closing Settings preserves unapplied edits.\n\n### 2.2 Jump directly to a row\n\nPress **Option (⌥) + 1–9** to select a row in Menu bar settings order, without opening the tray first. For example, **Option + 2** selects the second row in Settings. Either the left or right Option key works.\n\nIn **Shortcuts**, expand **Jump to row n** to view or customize each row’s binding. Unnamed rows appear as “Switch to row 3”; renamed rows include their position, such as “Work (row 2)”. The first nine rows have default number shortcuts. Additional rows can be assigned custom combinations.\n\n**Hidden means skipped during everyday cycling, not inaccessible.** A direct shortcut can select a hidden row and show its menu bar icons without changing its hidden setting or adding it to the tray. Next row and Previous row still cycle only through visible rows afterward.\n\nAfter adding, deleting or reordering rows, choose **Apply** to update the shortcut list. Default number shortcuts follow the new row order; custom bindings move with their original rows. Deleting a row also removes its shortcut.\n\n### 2.3 Change a shortcut\n\nClick an action’s shortcut recorder, then press the new combination. Press **Esc** to cancel. To edit a row’s binding, first expand **Jump to row n**. Global shortcuts need at least one of **Command, Option or Control**. The page reports duplicate bindings or registration failures so you can choose another combination.\n\nEach action can be reset to its default. Before hiding Cabinet’s menu bar icon, check that **Open tray** and **Open Settings** work as expected.\n\nChoose a mode when recording each shortcut. **Function** accepts either side of a modifier and treats digits 0–9 on the number row and keypad alike. **Key position** requires the exact key and side of each modifier (Shift, Option, Command or Control). For example, record right ⌥→ to leave left ⌥→ available for editing text. Key position requires Accessibility access.\n\n### 2.4 Use the tray with the keyboard\n\nAfter opening the tray with a right-click or shortcut:\n\n- **Tab / ↓** selects the next visible row.\n- **Shift+Tab / ↑** selects the previous visible row.\n- **1–9** selects the row with that number in the tray.\n- **Esc** closes the tray.\n\nHidden rows are omitted from the tray and skipped during cycling. Plain number keys in the tray select visible rows only; use **Option + row number** or a row’s custom shortcut to reach a hidden row."
       },
       {
         "title": "Settings",
@@ -344,6 +362,14 @@
       "version": null,
       "date": null,
       "changes": [
+        "The tray stays the same height when you use a shortcut to switch to a hidden row.",
+        "Diagnostics now waits for the menu bar scan to finish before updating the last check time.",
+        "Menu Bar settings now scroll more smoothly as the list of discovered items reaches the top.",
+        "Choose Function or Key position for each shortcut. Use either side and either set of digits by default, or record specific modifier sides and number keys.",
+        "Spaces between keys make shortcuts easier to read.",
+        "Changing Next Row now preserves the Previous Row shortcut across restarts. If Cabinet misses a key release, you can still type that key normally on the next press.",
+        "The menu bar tray opens and closes with a genie effect, with effect, duration and preview controls in Settings. Right-click and keyboard shortcuts use the same animation.",
+        "The input menu, Siri, VPN and Time Machine icons now share one control path: one you turn back on in System Settings stays visible and is noted only in Diagnostics until you switch rows, and if one cannot be controlled, only that icon is affected while rows keep switching. Hidden icons are restored reliably even while SystemUIServer restarts, and a slow or frozen SystemUIServer no longer stalls icon discovery or makes Cabinet unresponsive while switching rows.",
         "Contributor names and avatars are now bundled with the app. Thanks works entirely offline, with no automatic or manual network refresh."
       ]
     },

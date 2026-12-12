@@ -111,9 +111,7 @@ import QuartzCore
         title.stringValue = AppIdentity.displayName
         quit.toolTip = L10n.text("app.quit"); quit.setAccessibilityLabel(quit.toolTip)
         settings.toolTip = L10n.text("app.settings"); settings.setAccessibilityLabel(settings.toolTip)
-        let hiddenSelection = configuration.rows.indices.contains(current) && !configuration.isVisible(current)
-            ? L10n.text("tray.rows.hiddenSelection", configuration.title(for: current)) : ""
-        showMessage(message ?? hiddenSelection); needsLayout = true
+        showMessage(message ?? "")
     }
     func revealSelection() {
         if let choice = choices.first(where: \.selected) { choice.scrollToVisible(choice.bounds) }

@@ -42,6 +42,12 @@ enum NativeMenuExtraAPI {
     private static let add: Add? = symbol("CoreMenuExtraAddMenuExtra")
     private static let remove: Remove? = symbol("CoreMenuExtraRemoveMenuExtra")
 
+    /// Every CoreMenuExtra call is synchronous IPC to SystemUIServer that cannot be cancelled.
+    /// Discovery and visibility share this gate, so a frozen host holds at most one blocked call.
+    static let gate = BoundedReadGate()
+    /// How long a visibility read or write may block the main actor before it is treated as unknown.
+    static let callTimeout: DispatchTimeInterval = .milliseconds(250)
+
     static var isAvailable: Bool {
         ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 27
             && get != nil && add != nil && remove != nil
@@ -71,6 +77,33 @@ enum NativeMenuExtraAPI {
         return remove(current.handle)
     }
 
+    /// Bounded forms for the main actor: nil means the host did not answer in time or an
+    /// earlier call is still blocked. Callers treat that as an unreadable host and recover later.
+    static func boundedRead(_ extra: NativeMenuExtra) -> Reading? {
+        boundedSync(timeout: callTimeout, gate: gate) { read(extra) }
+    }
+
+    @discardableResult static func boundedSetVisible(_ visible: Bool, for extra: NativeMenuExtra) -> Int32? {
+        boundedSync(timeout: callTimeout, gate: gate) { setVisible(visible, for: extra) }
+    }
+
+    /// Runs `work` off the calling thread and waits at most `timeout`. A timed-out call keeps
+    /// running in the background and holds the gate, so later calls return nil at once.
+    static func boundedSync<T: Sendable>(timeout: DispatchTimeInterval, gate: BoundedReadGate,
+                                         _ work: @escaping @Sendable () -> T) -> T? {
+        guard gate.begin() else { return nil }
+        let result = SyncResult<T>()
+        let done = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let value = work()
+            gate.end()
+            result.set(value)
+            done.signal()
+        }
+        guard done.wait(timeout: .now() + timeout) == .success else { return nil }
+        return result.value
+    }
+
     private static func symbol<T>(_ name: String) -> T? {
         guard let library, let address = dlsym(library, name) else { return nil }
         return unsafeBitCast(address, to: T.self)
@@ -87,8 +120,8 @@ final class NativeMenuExtraVisibility: RestorableSystemItemVisibility {
          workspaceNotifications: NotificationCenter? = NSWorkspace.shared.notificationCenter, attempts: Int = 12) {
         let journal = SystemItemRecoveryRecord(key: extra.recoveryKey)
         let live = Hooks(available: { NativeMenuExtraAPI.isAvailable },
-            readVisible: { NativeMenuExtraAPI.read(extra).visible },
-            postVisible: { NativeMenuExtraAPI.setVisible($0, for: extra) },
+            readVisible: { NativeMenuExtraAPI.boundedRead(extra)?.visible },
+            postVisible: { NativeMenuExtraAPI.boundedSetVisible($0, for: extra) },
             loadOriginal: journal.load, saveOriginal: journal.save,
             wait: { try? await Task.sleep(for: .milliseconds(100)) },
             isHostLaunch: { note in
@@ -98,4 +131,11 @@ final class NativeMenuExtraVisibility: RestorableSystemItemVisibility {
         super.init(name: extra.title + " menu icon", hooks: hooks ?? live, notifications: notifications,
                    workspaceNotifications: workspaceNotifications, attempts: attempts)
     }
+}
+
+private final class SyncResult<T: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: T?
+    var value: T? { lock.withLock { stored } }
+    func set(_ value: T) { lock.withLock { stored = value } }
 }

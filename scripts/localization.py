@@ -23,12 +23,12 @@ def unique_keys(pairs):
 def load_packs(root=ROOT):
     """Load and validate the editable catalogs; partial new languages use English."""
     packs = {}
-    for path in sorted((root / "Localization").glob("*.json")):
+    for path in sorted((root / "Sources/Resources/Localization").glob("*.json")):
         if not re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", path.stem):
             raise ValueError(f"Invalid language identifier: {path.stem}")
         packs[path.stem] = json.loads(path.read_text(), object_pairs_hook=unique_keys)
     if "en" not in packs:
-        raise ValueError("Localization/en.json is required as the fallback language")
+        raise ValueError("Sources/Resources/Localization/en.json is required as the fallback language")
     for language, pack in packs.items():
         if not isinstance(pack, dict) or pack.keys() - {"name", "strings", "guide", "changelog"}:
             raise ValueError(f"{language}: expected name, strings, guide and changelog fields")

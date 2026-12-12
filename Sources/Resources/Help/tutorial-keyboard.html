@@ -40,12 +40,14 @@ function draw(){
  const active=new Map(state.keys.map(key=>[key.id,key]));
  const left=state.keys.some(key=>/^Digit[1-6]$/.test(key.id));
  const layout=left ? leftKeyDefinitions : keyDefinitions;
- const compact=state.keys.some(key=>!layout.some(definition=>definition[0]===key.id));
+ // The cropped keyboard shows only one side. Use labeled keycaps for the opposite side.
+ const visibleSide=left ? 'left' : 'right';
+ const compact=state.keys.some(key=>(key.side && key.side!==visibleSide) || !layout.some(definition=>definition[0]===key.id));
  const definitions=compact ? state.keys.map((key,index)=>[key.id,index*1.25,0,1.25,1.3,key.label,key.small?'modifier':'target',key.small]) : layout;
  const width=compact ? state.keys.length*100+30 : 660;
  const height=compact ? 144 : left ? 444 : 284;
  keyboard.style.width=width+'px';keyboard.style.height=height+'px';keyboard.classList.toggle('compact',compact);keyboard.classList.toggle('left',left&&!compact);
- const signature=JSON.stringify(state.keys.map(({id,label,small=''})=>[id,label,small]));
+ const signature=JSON.stringify(state.keys.map(({id,label,small='',side})=>[id,label,small,side]));
  if(signature!==drawnKeys){
  keys.replaceChildren();
  for(const [id,x,y,w,h,label,kind='',small=''] of definitions){
@@ -55,7 +57,7 @@ function draw(){
   const body=document.createElement('span');body.className='key-body';
   for(const layer of ['ambient','emitter']){const span=document.createElement('span');span.className=layer;body.append(span);}
   const cap=document.createElement('span');cap.className='cap';
-  const legend=document.createElement('span');legend.className='legend';legend.textContent=selected?.label||label;
+  const legend=document.createElement('span');legend.className='legend';legend.textContent=selected?.side&&!compact ? label : selected?.label||label;
   const caption=selected?.small||small;
   if(caption){const sub=document.createElement('small');sub.textContent=caption;legend.append(sub);}
   cap.append(legend);body.append(cap);element.append(body);keys.append(element);

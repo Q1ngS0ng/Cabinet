@@ -35,6 +35,7 @@ final class CabinetModel {
     let updates: AppUpdates
     let notificationCenterLink: NotificationCenterLink
     @ObservationIgnored var showTutorial: () -> Void = {}
+    @ObservationIgnored var previewTrayAnimation: () -> Void = {}
     var accessibilityGranted = AXIsProcessTrusted()
     var launchAtLogin = SMAppService.mainApp.status == .enabled
     var settingsError: String?
@@ -58,6 +59,15 @@ final class CabinetModel {
             UserDefaults.standard.set(notificationCenterLinkEnabled, forKey: "notificationCenterLinkBeta")
             notificationCenterLink.setEnabled(notificationCenterLinkEnabled)
         }
+    }
+    var trayAnimationEffect = MenuBarTrayAnimation.Effect(rawValue:
+        UserDefaults.standard.string(forKey: "trayAnimationEffect") ?? "") ?? .genie {
+        didSet { UserDefaults.standard.set(trayAnimationEffect.rawValue, forKey: "trayAnimationEffect") }
+    }
+    var trayAnimationDuration = max(MenuBarTrayAnimation.durationRange.lowerBound,
+        min(MenuBarTrayAnimation.durationRange.upperBound,
+            UserDefaults.standard.object(forKey: "trayAnimationDuration") as? Double ?? MenuBarTrayAnimation.defaultDuration)) {
+        didSet { UserDefaults.standard.set(trayAnimationDuration, forKey: "trayAnimationDuration") }
     }
 
     init(service: NativeMenuBarService? = nil, beforeUpdateRelaunch: @escaping @MainActor () async -> Void = {}) {
@@ -85,6 +95,7 @@ final class CabinetModel {
     func refreshPermission() {
         accessibilityGranted = AXIsProcessTrusted()
         notificationCenterLink.refresh()
+        shortcuts.refreshAccess()
         launchAtLogin = SMAppService.mainApp.status == .enabled
         if observesMenuBar { Task { await checkDiagnostics() } }
     }
@@ -98,12 +109,14 @@ final class CabinetModel {
     }
 
     func checkDiagnostics() async {
-        guard !checkingDiagnostics else { return }
+        guard !checkingDiagnostics, !Task.isCancelled else { return }
+        let startedInWindow = windowVisible
         checkingDiagnostics = true
         defer { checkingDiagnostics = false }
         accessibilityGranted = AXIsProcessTrusted()
         launchAtLogin = SMAppService.mainApp.status == .enabled
-        await editor.refresh()
+        if !editor.loading && !editor.applying { await service.waitForPendingInventory() }
+        guard await editor.refreshForDiagnostics(), !startedInWindow || windowVisible else { return }
         diagnosticsCheckedAt = Date()
         log.note("Accessibility=\(accessibilityGranted), serviceAvailable=\(editor.available), items=\(editor.discoveredItemCount), issue=\(diagnosticsIssue ?? "none")")
     }

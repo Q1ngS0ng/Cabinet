@@ -84,7 +84,7 @@ struct LocalizationCatalog {
 
 /// The shared selection is observable so mounted pages redraw without losing their state.
 @Observable final class L10n {
-    static let catalog = try! LocalizationCatalog(directory: Bundle.module.url(forResource: "Localization", withExtension: nil)!)
+    static let catalog = try! LocalizationCatalog(directory: Bundle.cabinetResources.url(forResource: "Localization", withExtension: nil)!)
     private static let shared = L10n()
     private var selection = L10n.catalog.resolve(UserDefaults.standard.string(forKey: "language").map { [$0] } ?? Locale.preferredLanguages)
     private init() {}

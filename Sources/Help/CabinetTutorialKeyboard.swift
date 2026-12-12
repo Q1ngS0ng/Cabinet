@@ -12,6 +12,7 @@ struct CabinetTutorialKeyboard: NSViewRepresentable {
         let id: String
         let label: String
         var small = ""
+        var side: String?
     }
     struct State: Codable, Equatable {
         let keys: [Key]
@@ -21,12 +22,9 @@ struct CabinetTutorialKeyboard: NSViewRepresentable {
 
     static func keys(for shortcut: CabinetShortcut?) -> [Key] {
         guard let shortcut else { return [] }
-        let modifiers: [(Int, String, String, String)] = [
-            (controlKey, "Control", "⌃", "control"), (optionKey, "Option", "⌥", "option"),
-            (shiftKey, "Shift", "⇧", "shift"), (cmdKey, "Command", "⌘", "command")
-        ]
-        var keys = modifiers.filter { shortcut.modifiers & UInt32($0.0) != 0 }
-            .map { Key(id: $0.1, label: $0.2, small: $0.3) }
+        var keys = shortcut.modifierKeys.map {
+            Key(id: $0.id, label: $0.label, small: $0.id.lowercased(), side: $0.side?.rawValue)
+        }
         let codes = [kVK_ANSI_H: "H", kVK_ANSI_J: "J", kVK_ANSI_K: "K", kVK_ANSI_L: "L",
                      kVK_ANSI_Semicolon: "Semicolon", kVK_ANSI_Quote: "Quote", kVK_Return: "Return",
                      kVK_ANSI_N: "N", kVK_ANSI_M: "M", kVK_ANSI_Comma: "Comma", kVK_ANSI_Period: "Period",
@@ -36,7 +34,7 @@ struct CabinetTutorialKeyboard: NSViewRepresentable {
                      kVK_ANSI_4: "Digit4", kVK_ANSI_5: "Digit5", kVK_ANSI_6: "Digit6",
                      kVK_ANSI_7: "Digit7", kVK_ANSI_8: "Digit8", kVK_ANSI_9: "Digit9"]
         keys.append(Key(id: codes[Int(shortcut.keyCode)] ?? "Target",
-                        label: shortcut.keyCode == kVK_Space ? L10n.text("shortcuts.space") : shortcut.key))
+                        label: shortcut.keyLabel))
         return keys
     }
 
@@ -48,7 +46,7 @@ struct CabinetTutorialKeyboard: NSViewRepresentable {
         web.setValue(false, forKey: "drawsBackground")
         web.navigationDelegate = context.coordinator
         web.setAccessibilityElement(false)
-        if let url = Bundle.module.url(forResource: "tutorial-keyboard", withExtension: "html", subdirectory: "Help") {
+        if let url = Bundle.cabinetResources.url(forResource: "tutorial-keyboard", withExtension: "html", subdirectory: "Help") {
             web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         }
         return web

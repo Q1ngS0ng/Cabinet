@@ -5,9 +5,13 @@ import Observation
 @MainActor final class CabinetTray: NSObject, NSWindowDelegate {
     private let panel = CabinetTrayPanel()
     private let view = MenuBarRowsView(frame: .zero)
+    private let animation = MenuBarTrayAnimation()
     private let model: CabinetModel
     private var anchor: CGRect?
     private var isCornerAnchored = false
+    private var displayedRow: Int?
+    /// The click outside the tray that last dismissed it by taking focus.
+    private var focusLossClick: Int?
     private var observationRevision = 0
     var isVisible: Bool { panel.isVisible }
 
@@ -16,6 +20,7 @@ import Observation
         self.model = model
         super.init()
         panel.contentView = MenuBarTrayContainerView(tray: view); panel.delegate = self
+        panel.onInteraction = { [weak animation] in animation?.finish() }
         panel.onKeyDown = { [weak view] in view?.handleKey($0) ?? false }
         view.onSelectRow = { navigate(.select($0)) }
         view.onCycleRow = { navigate(.cycle($0)) }
@@ -29,9 +34,11 @@ import Observation
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.screensDidSleepNotification,
                      NSWorkspace.sessionDidResignActiveNotification] {
-            workspace.addObserver(self, selector: #selector(dismiss), name: name, object: nil)
+            workspace.addObserver(self, selector: #selector(dismissImmediately), name: name, object: nil)
         }
-        NotificationCenter.default.addObserver(self, selector: #selector(dismiss),
+        workspace.addObserver(self, selector: #selector(cancelAnimation),
+            name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(dismissImmediately),
             name: NSApplication.didChangeScreenParametersNotification, object: nil)
     }
 
@@ -42,22 +49,53 @@ import Observation
         isCornerAnchored = button?.window == nil
         model.trayVisible = true; model.refreshPermission()
         update()
+        animation.run(.opening, view: view, source: Self.animationSource(for: anchor), effect: model.trayAnimationEffect,
+                      duration: model.trayAnimationDuration)
         panel.makeKeyAndOrderFront(nil); panel.makeFirstResponder(view)
-        view.revealSelection()
     }
 
-    @objc func dismiss() {
+    /// Settings preview: opens a closed tray and closes an open one, each with its animation.
+    func preview(at button: NSStatusBarButton?) {
+        let event = NSApp.currentEvent
+        // The press on Preview already took focus from the open tray, which is now playing its closing.
+        if let click = focusLossClick, event?.type == .leftMouseUp, event?.eventNumber == click {
+            focusLossClick = nil
+            return
+        }
+        toggle(at: button, isClick: false)
+    }
+
+    @objc private func cancelAnimation() { animation.finish() }
+
+    @objc func dismiss() { hide(animated: true) }
+    @objc private func dismissImmediately() { hide(animated: false) }
+
+    private func hide(animated: Bool) {
         observationRevision += 1
+        model.trayVisible = false
+        guard panel.isVisible else {
+            if !animated { animation.finish() }
+            return
+        }
         view.finishSelectionAnimation()
-        panel.orderOut(nil); model.trayVisible = false
+        if animated, let anchor {
+            animation.run(.closing, view: view, source: Self.animationSource(for: anchor), effect: model.trayAnimationEffect,
+                          duration: model.trayAnimationDuration)
+        } else { animation.finish() }
+        panel.orderOut(nil)
     }
 
     func stop() {
-        dismiss()
+        dismissImmediately()
         NotificationCenter.default.removeObserver(self)
         NSWorkspace.shared.notificationCenter.removeObserver(self)
     }
-    func windowDidResignKey(_ notification: Notification) { if isVisible { dismiss() } }
+    func windowDidResignKey(_ notification: Notification) {
+        guard model.trayVisible else { return }
+        let event = NSApp.currentEvent
+        focusLossClick = event?.type == .leftMouseDown ? event?.eventNumber : nil
+        dismiss()
+    }
 
     private func update() {
         observationRevision += 1
@@ -68,10 +106,13 @@ import Observation
             let items = configuration.selectedKeys.sorted().flatMap { editor.rowItems(for: $0) }
             _ = editor.currentRow
             _ = model.language
+            let current = model.navigator.selectedRow
+            // Inventory refreshes update behind the snapshot; a new row must respond immediately.
+            if displayedRow != current { animation.finish(); displayedRow = current }
             panel.appearance = model.nativeAppearance
             panel.setAccessibilityLabel(AppIdentity.displayName)
             view.show(items: items, configuration: configuration,
-                      current: model.navigator.selectedRow,
+                      current: current,
                       message: model.diagnosticsIssue)
             for item in items {
                 view.updateImage(editor.images[item.id] ?? editor.icons.preview(for: item)?.image, for: item.id)
@@ -117,7 +158,15 @@ import Observation
             ?? anchor.insetBy(dx: -500, dy: -500)
         let content = Self.contentFrame(anchor: anchor, size: size, bounds: bounds, isCornerAnchored: isCornerAnchored)
         let frame = content.insetBy(dx: -MenuBarTrayContainerView.inset, dy: -MenuBarTrayContainerView.inset)
-        if panel.frame != frame { panel.setFrame(frame, display: true) }
+        if panel.frame != frame {
+            animation.finish()
+            panel.setFrame(frame, display: true)
+        }
+    }
+
+    /// The genie leaves the bottom edge of the icon centred in the anchor's menu bar slot.
+    static func animationSource(for anchor: CGRect) -> CGPoint {
+        CGPoint(x: anchor.midX, y: max(anchor.minY, anchor.midY - MenuBarIconStyle.menuBarSize / 2))
     }
 
     static func contentFrame(anchor: CGRect, size: CGSize, bounds: CGRect, isCornerAnchored: Bool) -> CGRect {
@@ -130,6 +179,7 @@ import Observation
 /// A nonactivating panel keeps the tray available without taking over the current app.
 @MainActor final class CabinetTrayPanel: NSPanel {
     var onKeyDown: ((NSEvent) -> Bool)?
+    var onInteraction: (() -> Void)?
     init() {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         isOpaque = false; backgroundColor = .clear; hasShadow = false
@@ -141,6 +191,14 @@ import Observation
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
     override func sendEvent(_ event: NSEvent) {
+        // A keyboard-opened panel can appear under the pointer without any user interaction.
+        switch event.type {
+        case .keyDown where event.keyCode != 53:
+            onInteraction?()
+        case .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel:
+            onInteraction?()
+        default: break
+        }
         if event.type == .keyDown, onKeyDown?(event) == true { return }
         super.sendEvent(event)
     }

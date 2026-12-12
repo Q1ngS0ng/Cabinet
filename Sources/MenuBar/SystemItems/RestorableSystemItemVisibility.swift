@@ -110,7 +110,8 @@ class RestorableSystemItemVisibility: SystemItemVisibilityBackend {
             original = visible
         }
         hooks.postVisible(false)
-        let succeeded = await confirm(false, generation: request)
+        // Never resend a hide: after an outage, visibility may be the user's newer choice.
+        let succeeded = await confirm(false, generation: request, resendAfterOutage: false)
         guard generation == request else { return false }
         if succeeded, !Task.isCancelled {
             holdingHidden = true
@@ -139,7 +140,8 @@ class RestorableSystemItemVisibility: SystemItemVisibilityBackend {
         hooks.postVisible(original)
         recovery = Task { [weak self] in
             guard let self else { return false }
-            guard await confirm(original, generation: request), generation == request else {
+            guard await confirm(original, generation: request, resendAfterOutage: true),
+                  generation == request else {
                 if generation == request {
                     failureReason = "The \(name) did not confirm restoration."
                     recovery = nil
@@ -165,14 +167,21 @@ class RestorableSystemItemVisibility: SystemItemVisibilityBackend {
         if hooks.saveOriginal(visible), hooks.saveOriginal(nil) { original = nil }
     }
 
-    private func confirm(_ visible: Bool, generation request: UInt64) async -> Bool {
+    /// Only restoration resends after an outage: it re-applies the saved original value. A
+    /// repeated hide could override a choice the user made while the host was unreadable.
+    private func confirm(_ visible: Bool, generation request: UInt64, resendAfterOutage: Bool) async -> Bool {
         var matchingReads = 0
+        var hostWasUnreadable = false
         for _ in 0..<attempts {
             await hooks.wait()
             guard generation == request, !Task.isCancelled else { return false }
-            // Unknown is an IPC/read failure, not a delayed acknowledgement. Keep the
-            // journal and retry during recovery instead of repeatedly blocking on a dead host.
-            guard let current = hooks.readVisible() else { return false }
+            // Unknown is a transient IPC/read failure, e.g. while the host relaunches; keep polling.
+            guard let current = hooks.readVisible() else {
+                matchingReads = 0; hostWasUnreadable = true
+                continue
+            }
+            if resendAfterOutage, hostWasUnreadable, current != visible { hooks.postVisible(visible) }
+            hostWasUnreadable = false
             matchingReads = current == visible ? matchingReads + 1 : 0
             if matchingReads >= 2 { return true }
         }

@@ -1,13 +1,15 @@
 import Foundation
 
-/// The three SystemUIServer controls with verified independent interfaces. The assessment
-/// backend never receives their host as a hiding target. Input-menu handling stays separate.
+/// System controls with verified independent visibility switches: the input menu and the
+/// SystemUIServer extras. The assessment backend never receives their hosts as hiding targets.
+/// Each item's failure or external change stays isolated to that item.
 @MainActor
 final class IndependentSystemItems {
     enum Kind: CaseIterable {
-        case siri, vpn, timeMachine
+        case inputMenu, siri, vpn, timeMachine
         var title: String {
             switch self {
+            case .inputMenu: return L10n.text("rows.settings.inputMenuName")
             case .siri: return "Siri"
             case .vpn: return "VPN"
             case .timeMachine: return L10n.text("rows.settings.timeMachineName")
@@ -17,18 +19,21 @@ final class IndependentSystemItems {
     private let backends: [Kind: any SystemItemVisibilityBackend]
     private var paused = Set<Kind>()
     private var failures: [Kind: String] = [:]
+    /// Items whose current failure is the user's own change outside Cabinet.
+    private var externalChanges = Set<Kind>()
     private var generation = 0
     private(set) var hidden = Set<Kind>()
     var onChange: () -> Void = {}
 
-    init(siri: (any SystemItemVisibilityBackend)?, vpn: (any SystemItemVisibilityBackend)?,
-         timeMachine: (any SystemItemVisibilityBackend)?) {
+    init(inputMenu: (any SystemItemVisibilityBackend)? = nil, siri: (any SystemItemVisibilityBackend)?,
+         vpn: (any SystemItemVisibilityBackend)?, timeMachine: (any SystemItemVisibilityBackend)?) {
         var values: [Kind: any SystemItemVisibilityBackend] = [:]
-        values[.siri] = siri; values[.vpn] = vpn; values[.timeMachine] = timeMachine
+        values[.inputMenu] = inputMenu; values[.siri] = siri; values[.vpn] = vpn; values[.timeMachine] = timeMachine
         backends = values
     }
 
     nonisolated static func identify(_ item: MenuBarItem) -> Kind? {
+        if NativeMenuBarInventory.isInputMenu(item) { return .inputMenu }
         if SiriMenuBarItem.identifies(item) { return .siri }
         switch NativeMenuExtra.identify(item) {
         case .vpn: return .vpn
@@ -39,8 +44,10 @@ final class IndependentSystemItems {
 
     var available: Set<Kind> { Set(backends.filter { $0.value.isAvailable }.map(\.key)) }
     var diagnostics: [String] { Kind.allCases.compactMap { kind in failures[kind].map { kind.title + ": " + $0 } } }
+    /// The user's own change outside Cabinet is reported in diagnostics only. Any later,
+    /// different failure of the same item is a real issue again, even while it stays paused.
     var issue: String? {
-        let names = Kind.allCases.filter { failures[$0] != nil }.map(\.title)
+        let names = Kind.allCases.filter { failures[$0] != nil && !externalChanges.contains($0) }.map(\.title)
         return names.isEmpty ? nil : L10n.text("menuBar.native.systemItemFailed", names.joined(separator: ", "))
     }
 
@@ -83,14 +90,18 @@ final class IndependentSystemItems {
             setFailure(nil, for: kind)
         } else {
             hidden.remove(kind)
-            if backend.requiresExplicitResume { paused.insert(kind) }
-            setFailure(backend.failureReason ?? "The menu icon did not confirm its visibility.", for: kind)
+            let external = backend.requiresExplicitResume
+            if external { paused.insert(kind) }
+            setFailure(backend.failureReason ?? "The menu icon did not confirm its visibility.", for: kind,
+                       external: external)
         }
     }
 
-    private func setFailure(_ reason: String?, for kind: Kind) {
-        guard failures[kind] != reason else { return }
+    private func setFailure(_ reason: String?, for kind: Kind, external: Bool = false) {
+        let isExternal = reason != nil && external
+        guard failures[kind] != reason || externalChanges.contains(kind) != isExternal else { return }
         failures[kind] = reason
+        if isExternal { externalChanges.insert(kind) } else { externalChanges.remove(kind) }
         onChange()
     }
 }

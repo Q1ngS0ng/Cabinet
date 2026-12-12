@@ -142,6 +142,27 @@ private struct GeneralPage: View {
                     .accessibilityLabel(L10n.text("settings.appearance"))
                 }
             }
+            Section(L10n.text("settings.trayAnimation")) {
+                Picker(L10n.text("settings.trayAnimation.effect"), selection: $model.trayAnimationEffect) {
+                    ForEach(MenuBarTrayAnimation.Effect.allCases, id: \.self) { effect in
+                        Text(L10n.text("settings.trayAnimation." + effect.rawValue)).tag(effect)
+                    }
+                }
+                HStack {
+                    Text(L10n.text("settings.trayAnimation.duration"))
+                    Spacer(minLength: 12)
+                    Slider(value: $model.trayAnimationDuration, in: MenuBarTrayAnimation.durationRange, step: 0.05)
+                        .frame(width: 180)
+                        .accessibilityLabel(L10n.text("settings.trayAnimation.duration"))
+                    Text(String(format: "%.2f s", model.trayAnimationDuration))
+                        .monospacedDigit().foregroundStyle(.secondary).frame(width: 52, alignment: .trailing)
+                }.disabled(model.trayAnimationEffect == .none)
+                HStack(alignment: .top) {
+                    Text(L10n.text("settings.trayAnimation.hint")).font(.caption).foregroundStyle(.secondary)
+                    Spacer(minLength: 12)
+                    Button(L10n.text("settings.trayAnimation.preview")) { model.previewTrayAnimation() }
+                }
+            }
             Section(L10n.text("settings.preferences")) {
                 Picker(L10n.text("settings.language"), selection: $model.language) {
                     ForEach(L10n.languages) { language in
@@ -189,6 +210,7 @@ private struct ShortcutsPage: View {
     @Bindable var shortcuts: CabinetShortcuts
     var isActive: Bool
     @ViewState private var recording: CabinetShortcutAction?
+    @ViewState private var matchMode: ShortcutMatchMode = .functional
     @ViewState private var monitor: Any?
     @ViewState private var rowsExpanded = false
 
@@ -232,9 +254,17 @@ private struct ShortcutsPage: View {
                         Button(recording == action ? L10n.text("shortcuts.record") : shortcuts.shortcut(for: action)?.label ?? "—") {
                             record(action)
                         }.frame(width: 150)
-                        Button { _ = shortcuts.reset(action) } label: {
+                        Button { stopRecording(); _ = shortcuts.reset(action) } label: {
                             Image(systemName: "arrow.counterclockwise")
                         }.help(L10n.text("shortcuts.reset"))
+                    }
+                    if recording == action {
+                        Picker(L10n.text("shortcuts.matchMode"), selection: $matchMode) {
+                            Text(L10n.text("shortcuts.functional")).tag(ShortcutMatchMode.functional)
+                            Text(L10n.text("shortcuts.physical")).tag(ShortcutMatchMode.physical)
+                        }.pickerStyle(.segmented).labelsHidden().fixedSize()
+                        Text(L10n.text(matchMode == .physical ? "shortcuts.physicalHint" : "shortcuts.functionalHint"))
+                            .font(.caption).foregroundStyle(.secondary)
                     }
                     if let error = shortcuts.error(for: action) { Text(error).font(.caption).foregroundStyle(.secondary) }
                 }.padding(14)
@@ -246,6 +276,7 @@ private struct ShortcutsPage: View {
     private func record(_ action: CabinetShortcutAction) {
         stopRecording()
         guard let window = NSApp.keyWindow else { return }
+        matchMode = shortcuts.shortcut(for: action)?.mode ?? .functional
         shortcuts.suspendRecordingHotkeys(); recording = action
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak window] event in
             guard let window, window.isKeyWindow, event.window === window else {
@@ -253,7 +284,7 @@ private struct ShortcutsPage: View {
                 return event
             }
             if event.keyCode != 53 {
-                let shortcut = CabinetShortcut(event: event)
+                let shortcut = CabinetShortcut(event: event, mode: matchMode)
                 if !shortcuts.set(shortcut, for: action) { return nil }
             }
             stopRecording()
