@@ -22,8 +22,8 @@
 
 [下载最新版](https://github.com/Q1ngSong/Cabinet/releases/latest) · [首次安装](#首次安装)
 
-> 🎉 **[屉 1.1.0](https://github.com/Q1ngSong/Cabinet/releases/tag/v1.1.0)**
-> 新教程可以带你练习快捷键，菜单栏图标的识别也更稳定了。想试试点击日期打开通知中心，可以在「Beta 功能测试」里开启「通知中心联动（Beta）」。
+> 🎉 **[屉 1.1.1](https://github.com/Q1ngSong/Cabinet/releases/tag/v1.1.1)**
+> 录制快捷键时选「按键位」，就能区分左右两个 Command 键。你还可以在设置里预览托盘展开和收起的动画，调整动画速度。
 
 ## 演示
 

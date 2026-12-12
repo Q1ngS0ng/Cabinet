@@ -359,8 +359,8 @@
   },
   "changelog": [
     {
-      "version": null,
-      "date": null,
+      "version": "1.1.1",
+      "date": "2026-12-13",
       "changes": [
         "The tray stays the same height when you use a shortcut to switch to a hidden row.",
         "Diagnostics now waits for the menu bar scan to finish before updating the last check time.",

@@ -22,8 +22,8 @@ Cabinet is a small, open-source menu bar manager for macOS. Group your icons int
 
 [Download Cabinet](https://github.com/Q1ngSong/Cabinet/releases/latest) · [Installation guide](#first-installation) · [简体中文](docs/README.zh-CN.md)
 
-> 🎉 **[Cabinet 1.1.0](https://github.com/Q1ngSong/Cabinet/releases/tag/v1.1.0)**
-> The new tutorial lets you practice your shortcuts, and Cabinet now detects menu bar icons more reliably. To try opening Notification Center by clicking the date in the menu bar, turn on **Notification Center link (Beta)** in **Settings → Beta Testing**.
+> 🎉 **[Cabinet 1.1.1](https://github.com/Q1ngSong/Cabinet/releases/tag/v1.1.1)**
+> Choose **Key position** to tell left and right Command apart in a shortcut. You can also preview the tray animation and adjust its speed in Settings.
 
 ## Demo
 
