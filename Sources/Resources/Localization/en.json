@@ -362,6 +362,7 @@
       "version": null,
       "date": null,
       "changes": [
+        "Fixed an issue where a newly opened app could temporarily show the icon of an app that had quit.",
         "When you choose Follow System, the sidebar and page content now switch to the macOS appearance along with the window.",
         "On the Chinese website, select QQ 群 below the download button to see the QR code for the Cabinet QQ group. The Chinese README also lists the invitation link and group number."
       ]

@@ -349,11 +349,11 @@ final class NativeMenuBarService: MenuBarService {
             .union(snapshot.fullyReadBundleIdentifiers.subtracting(hidden))
             .subtracting(snapshot.unreadableBundleIdentifiers)
             .subtracting(snapshot.unregisteredBundleIdentifiers)
-        let nonemptyOwners = Set(snapshot.items.compactMap(\.ownerPID))
+        let nonemptyOwners = Set(snapshot.items.compactMap(\.inventoryOwner))
         if snapshot.failureReason == nil {
             let rediscovered = Set(snapshot.items.filter {
                 Self.retainsDiscoveryAcrossEmptyReads($0)
-                    && ($0.ownerPID.map { snapshot.fullyReadOwnerPIDs.contains($0) } ?? true)
+                    && ($0.inventoryOwner.map { snapshot.fullyReadOwners.contains($0) } ?? true)
             }.map(\.selectionKey))
             let inputMenuRediscovered = snapshot.items.contains {
                 $0.bundleID.lowercased() == "com.apple.textinputmenuagent"
@@ -363,7 +363,7 @@ final class NativeMenuBarService: MenuBarService {
             }
             known = known.filter { _, item in
                 guard running.contains(item.bundleID),
-                      item.ownerPID.map({ snapshot.runningOwnerPIDs.contains($0) }) ?? true else { return false }
+                      item.inventoryOwner.map({ snapshot.runningOwners.contains($0) }) ?? true else { return false }
                 // Revoke stale single-menu capability when new input identities are ambiguous,
                 // and remove those stale identities when one canonical menu is read again.
                 if inputMenuRediscovered && item.bundleID.lowercased() == "com.apple.textinputmenuagent" { return false }
@@ -371,8 +371,8 @@ final class NativeMenuBarService: MenuBarService {
                 let concealedSystem = item.systemIdentifier.flatMap(NativeMenuBarSystemItem.init(identifier:))
                     .map { hiddenSystemItems.contains($0.rawValue) } ?? false
                 // One owner's nonempty result cannot retire a hidden sibling owner's cache.
-                let replaced = item.ownerPID.map {
-                    snapshot.fullyReadOwnerPIDs.contains($0)
+                let replaced = item.inventoryOwner.map {
+                    snapshot.fullyReadOwners.contains($0)
                         && (nonemptyOwners.contains($0) || !hidden.contains(item.bundleID))
                 } ?? refreshed.contains(item.bundleID)
                 // Replace the prior AX generation when a stable item reappears.
@@ -382,10 +382,10 @@ final class NativeMenuBarService: MenuBarService {
         }
         // Keep the last owner collection when a partial traversal cannot match AX generations.
         // A first partial read can seed discovery, but cannot accumulate later partial copies.
-        let retainedOwners = Set(known.values.compactMap(\.ownerPID))
+        let retainedOwners = Set(known.values.compactMap(\.inventoryOwner))
         for item in snapshot.items {
-            if let owner = item.ownerPID, retainedOwners.contains(owner),
-               !snapshot.fullyReadOwnerPIDs.contains(owner) { continue }
+            if let owner = item.inventoryOwner, retainedOwners.contains(owner),
+               !snapshot.fullyReadOwners.contains(owner) { continue }
             known[item.id] = item
         }
         // Switching rows moves and hides originals without changing the editor's icon list.
