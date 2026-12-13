@@ -122,11 +122,13 @@ sh scripts/build.sh
 
 ## 参与贡献
 
-想补充操作说明、改进翻译或修复问题？[贡献指南](CONTRIBUTING.zh-CN.md)介绍了如何检查改动，并向 `develop` 提交 PR。
+Fork 仓库时，请**取消勾选「Copy the main branch only」**，这样你的 Fork 就会包含 `develop`。按[贡献指南](CONTRIBUTING.zh-CN.md)从 `develop` 新建分支，再向 `Q1ngSong/Cabinet:develop` 提交 PR。
+
+不方便提交 PR？可以直接[提 Issue](https://github.com/Q1ngSong/Cabinet/issues/new/choose) 反馈问题或提出建议，无需 Fork。中英文都可以。
 
 ## 支持
 
-欢迎通过 [GitHub Issues](https://github.com/Q1ngSong/Cabinet/issues) 报告问题、提出建议。如需支持后续开发，可点击设置窗口左上角的应用图标，打开「支持」。
+如需支持后续开发，可点击设置窗口左上角的应用图标，打开「支持」。
 
 ## 许可
 

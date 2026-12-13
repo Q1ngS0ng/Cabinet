@@ -125,11 +125,13 @@ To use your own certificate, set `CABINET_SIGNING_IDENTITY` when building. An op
 
 ## Contributing
 
-Want to improve a guide, translate a label or fix a bug? The [contribution guide](CONTRIBUTING.md) explains how to check your change and open a pull request against `develop`.
+When you fork Cabinet, **uncheck “Copy the main branch only”** to include `develop`. Follow the [contribution guide](CONTRIBUTING.md) to create a branch from `develop` and open a pull request against `Q1ngSong/Cabinet:develop`.
+
+You can also [open an issue](https://github.com/Q1ngSong/Cabinet/issues/new/choose) in English or Chinese to report a bug or suggest an improvement. No fork or pull request is required.
 
 ## Support
 
-Report bugs and suggest improvements through [GitHub Issues](https://github.com/Q1ngSong/Cabinet/issues). To support development, click the app icon in the top-left corner of Settings and open **Support**.
+To support development, click the app icon in the top-left corner of Settings and open **Support**.
 
 ## License and attribution
 

@@ -2,7 +2,7 @@
 
 [English](../CONTRIBUTING.md) · [项目介绍](README.zh-CN.md)
 
-第一次参与，可以从补充一条操作说明、修正一处翻译，或提供一组简短的复现步骤开始。欢迎用中文或英文讨论。想增加新功能时，建议先在 [Issues](https://github.com/Q1ngSong/Cabinet/issues) 里说说你想让哪件事变得更方便。
+第一次参与，可以从补充一条操作说明、修正一处翻译，或提供一组简短的复现步骤开始。不方便提交 PR 时，可以直接用中文或英文[提 Issue](https://github.com/Q1ngSong/Cabinet/issues/new/choose)，无需 Fork。想增加新功能时，建议先在 [Issues](https://github.com/Q1ngSong/Cabinet/issues) 里说说你想让哪件事变得更方便。
 
 ## 一次只讨论一个主题
 
@@ -10,9 +10,10 @@
 
 ## 提交 PR
 
-1. Fork 仓库，从上游 `develop` 在自己的 Fork 里创建分支。名字能说明用途就好，例如 `shortcut-guide`。
-2. 完成改动并[检查结果](#检查改动)。Git 提交信息用英文。收到审核意见后，可以继续向同一分支追加提交。
-3. 把分支推送到自己的 Fork。提交 PR 时，目标选 **`Q1ngSong/Cabinet:develop`**，来源选自己的分支。维护者从 `develop` 中选取已审核的改动，随稳定版更新 `main`。
+1. [Fork 仓库](https://github.com/Q1ngSong/Cabinet/fork)时，请**取消勾选「Copy the main branch only」**，这样你的 Fork 就会包含 `develop`。
+2. 在自己的 Fork 里从 `develop` 新建分支，例如 `shortcut-guide`。如果之前只复制了 `main`，打开 **Branches → New branch**，在 **Source** 下选择仓库 `Q1ngSong/Cabinet` 和分支 `develop`。
+3. 完成改动并[检查结果](#检查改动)。Git 提交信息用英文。收到审核意见后，可以继续向同一分支追加提交。
+4. 把分支推送到自己的 Fork。提交 PR 时，目标选 **`Q1ngSong/Cabinet:develop`**，来源选自己的分支。维护者从 `develop` 中选取已审核的改动，随稳定版更新 `main`。
 
 PR 标题用英文，例如 `docs: explain how to change a shortcut`。根据改动的主要目的选一个类型。分支名无需加类型前缀。
 
