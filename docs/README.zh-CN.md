@@ -120,6 +120,10 @@ sh scripts/build.sh
 
 [菜单栏核心功能与接口参考](MENUBAR_APIS.zh-CN.md) · [English](MENUBAR_APIS.md)：先介绍项目发现、权限、可见性控制与恢复，再说明行切换、托盘及快捷键所依赖的接口，供开发者学习和审核。
 
+## 参与贡献
+
+想补充操作说明、改进翻译或修复问题？[贡献指南](CONTRIBUTING.zh-CN.md)介绍了如何检查改动，并向 `develop` 提交 PR。
+
 ## 支持
 
 欢迎通过 [GitHub Issues](https://github.com/Q1ngSong/Cabinet/issues) 报告问题、提出建议。如需支持后续开发，可点击设置窗口左上角的应用图标，打开「支持」。
