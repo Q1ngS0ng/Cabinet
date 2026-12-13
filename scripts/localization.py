@@ -57,11 +57,11 @@ def load_packs(root=ROOT):
             if not isinstance(release, dict) or not {"version", "date", "changes"} <= release.keys():
                 raise ValueError(f"{language}: each release needs version, date and changes")
             version, date = release["version"], release["date"]
+            if version is not None and (not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version)):
+                raise ValueError(f"{language}: invalid changelog version {version}")
             if version in versions or (version is None and (index != 0 or date is not None)):
                 raise ValueError(f"{language}: duplicate or misplaced current-build changelog")
             if version is not None:
-                if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
-                    raise ValueError(f"{language}: invalid changelog version {version}")
                 if not isinstance(date, str):
                     raise ValueError(f"{language}: a released version needs a date")
                 datetime.date.fromisoformat(date)
@@ -110,6 +110,10 @@ def main():
     parser.add_argument("--bundle", type=Path, help="built app to receive generated metadata")
     args = parser.parse_args()
     packs = load_packs()
+    # Cabinet ships bilingual release notes. Other languages can rely on English.
+    chinese = packs.get("zh-Hans", {}).get("changelog", [])
+    if not chinese or chinese[0]["version"] != packs["en"]["changelog"][0]["version"]:
+        parser.error("zh-Hans.json needs a first changelog entry matching en.json")
     if args.bundle:
         write_bundle(args.bundle, packs)
     print(f"Localization: {', '.join(packs)}; {len(packs['en']['strings'])} text keys")
