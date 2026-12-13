@@ -6,11 +6,27 @@
   const prompt = label.textContent;
   let reset;
 
-  document.querySelector(".discuss").addEventListener("click", event => {
-    if (!dialog.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
+  if (!dialog.showModal) return;
+
+  function showGroup() {
     label.textContent = prompt;
     dialog.showModal();
+  }
+
+  function openFromLink() {
+    if (location.hash === "#qq" && !dialog.open) showGroup();
+  }
+
+  openFromLink();
+  window.addEventListener("hashchange", openFromLink);
+  dialog.addEventListener("close", () => {
+    if (location.hash === "#qq") history.replaceState(history.state, "", location.pathname + location.search);
+  });
+
+  document.querySelector(".discuss").addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    showGroup();
   });
 
   dialog.addEventListener("click", event => {

@@ -184,6 +184,7 @@
     "help.appreciationEnd": "You can also give the project a star — every contribution helps.",
     "help.meetApp": "Meet Cabinet",
     "help.feedback": "Feedback",
+    "help.qqGroup": "QQ group",
     "help.searchPlaceholder": "Search features, shortcuts…",
     "help.searchGuide": "Search the guide",
     "help.clearSearch": "Clear search",
@@ -364,7 +365,7 @@
       "changes": [
         "Fixed an issue where a newly opened app could temporarily show the icon of an app that had quit.",
         "When you choose Follow System, the sidebar and page content now switch to the macOS appearance along with the window.",
-        "On the Chinese website, select QQ 群 below the download button to see the QR code for the Cabinet QQ group. The Chinese README also lists the invitation link and group number."
+        "In the Simplified Chinese interface, select QQ 群 next to Feedback in Thanks & Help to open the group QR code in your browser. You can also join from the Chinese website or README."
       ]
     },
     {
