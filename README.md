@@ -123,6 +123,10 @@ To use your own certificate, set `CABINET_SIGNING_IDENTITY` when building. An op
 
 [Menu-bar feature and API reference](docs/MENUBAR_APIS.md) — core discovery, permission, visibility and recovery APIs, followed by the interfaces behind row switching, tray controls, and shortcuts.
 
+## Contributing
+
+Want to improve a guide, translate a label or fix a bug? The [contribution guide](CONTRIBUTING.md) explains how to check your change and open a pull request against `develop`.
+
 ## Support
 
 Report bugs and suggest improvements through [GitHub Issues](https://github.com/Q1ngSong/Cabinet/issues). To support development, click the app icon in the top-left corner of Settings and open **Support**.
