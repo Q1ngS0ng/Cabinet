@@ -359,6 +359,13 @@
   },
   "changelog": [
     {
+      "version": null,
+      "date": null,
+      "changes": [
+        "When you choose Follow System, the sidebar and page content now switch to the macOS appearance along with the window."
+      ]
+    },
+    {
       "version": "1.1.1",
       "date": "2026-12-13",
       "changes": [

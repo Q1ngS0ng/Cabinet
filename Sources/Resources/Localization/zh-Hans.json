@@ -359,6 +359,13 @@
   },
   "changelog": [
     {
+      "version": null,
+      "date": null,
+      "changes": [
+        "切回「跟随系统」时，侧栏和页面内容会随窗口一起切换到系统当前的外观。"
+      ]
+    },
+    {
       "version": "1.1.1",
       "date": "2026-12-13",
       "changes": [

@@ -54,7 +54,6 @@ struct SettingsView: View {
             }
         }
         .environment(\.locale, Locale(identifier: model.language))
-        .preferredColorScheme(model.appearance == "system" ? nil : model.appearance == "dark" ? .dark : .light)
         .padding(2).ignoresSafeArea(.container, edges: .top)
         .frame(minWidth: 716, minHeight: 520)
     }
