@@ -60,7 +60,7 @@ public struct MenuBarRows: Equatable, Sendable {
 
     /// Cabinet's controls must stay outside the rows they control.
     public static func accepts(_ key: String) -> Bool {
-        !key.isEmpty && key != MenuBarItem.managerBundleID && !key.hasPrefix(MenuBarItem.managerBundleID + ":")
+        !key.isEmpty && key != AppIdentity.bundleIdentifier && !key.hasPrefix(AppIdentity.bundleIdentifier + ":")
     }
 
     /// Migration from the original three-row, single-membership format.

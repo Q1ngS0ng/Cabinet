@@ -4,8 +4,8 @@ import Foundation
 enum MenuBarItemName {
     /// The input source supplies the artwork; row membership belongs to its system menu.
     static func isInputMenu(_ item: MenuBarItem) -> Bool {
-        item.bundleID.lowercased() == "com.apple.textinputmenuagent"
-            && item.selectionKey.lowercased() == "com.apple.textinputmenuagent:single"
+        InputMenuHost.matches(item.bundleID)
+            && item.selectionKey.lowercased() == InputMenuHost.selectionKey.lowercased()
     }
 
     /// Activity content can name an iPhone or Mac app without changing its system host.

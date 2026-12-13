@@ -35,10 +35,10 @@ struct NativeMenuBarSnapshot: Sendable {
 /// Reads original owners through AX. macOS 27 no longer gives each item its own capture window.
 @MainActor
 enum NativeMenuBarInventory {
-    nonisolated static let inputMenuSelectionKey = "com.apple.TextInputMenuAgent:single"
+    nonisolated static let inputMenuSelectionKey = InputMenuHost.selectionKey
 
     nonisolated static func isInputMenu(_ item: MenuBarItem) -> Bool {
-        item.bundleID.lowercased() == "com.apple.textinputmenuagent"
+        InputMenuHost.matches(item.bundleID)
             && item.selectionKey == inputMenuSelectionKey
     }
 
@@ -80,8 +80,9 @@ enum NativeMenuBarInventory {
     /// System hosts expose proxies or built-in controls, not independently manageable apps.
     nonisolated static func isSystemHost(_ bundleID: String) -> Bool {
         let id = bundleID.lowercased()
+        if InputMenuHost.matches(id) { return true }
         return ["com.apple.controlcenter", "com.apple.systemuiserver", "com.apple.menubaragent",
-                "com.apple.siri", "com.apple.sirincservice", "com.apple.textinputmenuagent",
+                "com.apple.siri", "com.apple.sirincservice",
                 "com.apple.spotlight"].contains(id)
             || id.hasPrefix("com.apple.menuextra.")
     }
@@ -194,7 +195,7 @@ enum NativeMenuBarInventory {
             failure = failure ?? "Cabinet must run from its registered application location."
         }
         var completed = Set<MenuBarOwnerID>()
-        let inputMenuOwners = owners.filter { $0.bundleID?.lowercased() == "com.apple.textinputmenuagent" }
+        let inputMenuOwners = owners.filter { InputMenuHost.matches($0.bundleID) }
         func recordFailure(_ owner: Owner, _ reason: String, global: Bool = false, identityConfirmed: Bool = false) {
             diagnostics.append(reason)
             unreadableOwners.insert(owner.id)
@@ -239,7 +240,7 @@ enum NativeMenuBarInventory {
                 .map { ($0, 1) }, uniquingKeysWith: +)
             let titleCounts = Dictionary(entries.map(\.title).filter { !$0.isEmpty }
                 .map { ($0, 1) }, uniquingKeysWith: +)
-            let inputMenu = !cancelled && bundle.lowercased() == "com.apple.textinputmenuagent"
+            let inputMenu = !cancelled && InputMenuHost.matches(bundle)
                 && reading.failureReason == nil && entries.count == 1
                 && inputMenuOwners.count == 1
             let siriCount = entries.filter { SiriMenuBarItem.matches(owner: bundle, title: $0.title) }.count
@@ -362,7 +363,7 @@ enum NativeMenuBarInventory {
     /// Missing AXExtrasMenuBar means no items; timeout, invalid trees and cancellation are distinct failures.
     private nonisolated static func read(_ owner: Owner, rendererPIDs: [Int32]) -> Reading {
         let original = readOwner(owner)
-        guard owner.bundleID?.lowercased() == "com.apple.textinputmenuagent",
+        guard InputMenuHost.matches(owner.bundleID),
               original.failureReason == nil, original.items.isEmpty else { return original }
         return readInputMenuRenderer(owner, rendererPIDs: rendererPIDs)
     }
@@ -376,7 +377,7 @@ enum NativeMenuBarInventory {
     nonisolated static func inputMenuRendererItem(owner: Owner, pid: Int32, role: String, id: String,
                                                  title: String, identifier: String?, frame: CGRect,
                                                  windowFrame: CGRect) -> Item? {
-        guard owner.bundleID?.lowercased() == "com.apple.textinputmenuagent", pid == owner.pid,
+        guard InputMenuHost.matches(owner.bundleID), pid == owner.pid,
               [kAXButtonRole, kAXMenuBarItemRole].contains(role), isMenuBarRendererWindow(windowFrame),
               isMenuBarRendererWindow(frame), windowFrame.contains(frame), frame.width <= 512 else { return nil }
         return Item(id: id, title: title.isEmpty ? owner.name : title, identifier: identifier, frame: frame)

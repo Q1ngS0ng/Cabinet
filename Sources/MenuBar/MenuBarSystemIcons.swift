@@ -21,8 +21,9 @@ enum MenuBarSystemIcons {
     private static let bluetoothArtwork = NSImage(named: NSImage.bluetoothTemplateName)
     nonisolated static func isSystemItem(_ item: MenuBarItem) -> Bool {
         let bundle = item.bundleID.lowercased()
-        return item.systemIdentifier != nil || ["com.apple.controlcenter", "com.apple.menubaragent",
-            "com.apple.systemuiserver", "com.apple.textinputmenuagent", "com.apple.siri",
+        if item.systemIdentifier != nil || InputMenuHost.matches(bundle) { return true }
+        return ["com.apple.controlcenter", "com.apple.menubaragent",
+            "com.apple.systemuiserver", "com.apple.siri",
             "com.apple.sirincservice", "com.apple.spotlight", "com.apple.weather.menu", "com.apple.campo"].contains(bundle)
             || bundle.hasPrefix("com.apple.menuextra.")
     }
@@ -77,9 +78,9 @@ enum MenuBarSystemIcons {
                 Icon(key: "com.apple.weather.menu:native-symbol-v2", image: $0)
             }
         }
-        if bundle == "com.apple.textinputmenuagent" {
+        if InputMenuHost.matches(bundle) {
             guard let source = inputSource(), !source.id.isEmpty else { return nil }
-            return Icon(key: "com.apple.TextInputMenuAgent:input:" + source.id, image: source.image)
+            return Icon(key: InputMenuHost.bundleID + ":input:" + source.id, image: source.image)
         }
         let identifier = item.systemIdentifier ?? item.id.components(separatedBy: ":id:").last ?? ""
         if ["com.apple.controlcenter", "com.apple.menubaragent"].contains(bundle),

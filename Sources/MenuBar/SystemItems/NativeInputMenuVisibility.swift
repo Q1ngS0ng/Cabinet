@@ -21,7 +21,7 @@ private extension NativeInputMenuVisibility {
         return Hooks(
             available: { ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 27
                 && NSWorkspace.shared.runningApplications.contains {
-                    $0.bundleIdentifier?.lowercased() == "com.apple.textinputmenuagent"
+                    InputMenuHost.matches($0.bundleIdentifier)
                 } },
             readVisible: { SystemItemRecoveryRecord.readBoolean("visible" as CFString, domain: domain) },
             postVisible: { visible in
@@ -34,8 +34,8 @@ private extension NativeInputMenuVisibility {
             saveOriginal: journal.save,
             wait: { try? await Task.sleep(for: .milliseconds(100)) },
             isHostLaunch: { note in
-                (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?
-                    .bundleIdentifier?.lowercased() == "com.apple.textinputmenuagent"
+                let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                return InputMenuHost.matches(app?.bundleIdentifier)
             })
     }
 }
