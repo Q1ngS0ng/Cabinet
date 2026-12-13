@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="用屉（Cabinet）整理 Mac 菜单栏。工作一屉，闲暇一屉，点一下鼠标或按个快捷键就能切换。你也可以将 Wi-Fi 和时钟摆在柜面上，一直都能看见。" />
+    <meta name="description" content="屉（Cabinet）是一款开源的 Mac 菜单栏管理工具。常用图标留在眼前，其他图标按习惯收进抽屉，点一下鼠标或按快捷键就能切换。" />
     <meta name="theme-color" content="#f7f8fb" />
     <title>屉（Cabinet）· macOS 27 开源菜单栏工具</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -16,7 +16,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://q1ngsong.github.io/Cabinet/zh.html" />
     <meta property="og:title" content="屉（Cabinet）· macOS 27 开源菜单栏工具" />
-    <meta property="og:description" content="给 Mac 菜单栏添几格抽屉。工作用的图标收进一屉，听歌、聊天用的收进另一屉。Wi-Fi 和时钟就摆在柜面上，一直都能看见。" />
+    <meta property="og:description" content="用屉（Cabinet）整理 Mac 菜单栏。在意的，留在柜面。其余的，收进抽屉。工作一屉，听歌一屉，游戏一屉。下一个场景，下一个抽屉，下一组图标。让图标随你的生活自由组合。让菜单栏回归简单与宁静。" />
     <meta property="og:image" content="https://q1ngsong.github.io/Cabinet/assets/images/cabinet-demo-zh-CN.png" />
     <meta property="og:image:alt" content="选中「工作」行后，工作用的图标和常驻图标一起显示在菜单栏上" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -56,8 +56,8 @@
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="hero-copy" id="cabinet">
           <h1 id="hero-title"><img class="hero-banner" src="assets/images/banner.png" width="2048" height="768" alt="屉 · Cabinet" /></h1>
-          <p class="hero-promise">图标有归处，菜单栏有余地。</p>
-          <p class="hero-description">工作一屉，闲暇一屉。喜欢的常驻图标就摆在柜面上，一直都能看见。</p>
+          <p class="hero-promise">给菜单栏添个小柜子。</p>
+          <p class="hero-description">在意的，留在柜面。其余的，收进抽屉。<br>工作一屉，听歌一屉，游戏一屉。<br>下一个场景，下一个抽屉，下一组图标。<br>让图标随你的生活自由组合。<br>让菜单栏回归简单与宁静。</p>
         </div>
       </section>
       <div class="product-section section-width">
@@ -93,15 +93,15 @@
       </div>
       <section class="comparison-section section-width" id="compare" aria-labelledby="comparison-title">
         <div class="comparison-intro">
-          <h2 id="comparison-title">不止三个分区，装得下你的日常。</h2>
-          <p>工作、创作、会议，各有一行。场景按需添加、自由命名，同一图标也能在不同行中出现。</p>
+          <h2 id="comparison-title">从写代码到开会</h2>
+          <p>试着从「工作」切到「会议」。终端收起来了，麦克风出现了。日历还在，因为两个抽屉里都放了它。</p>
         </div>
         <div class="row-preview">
           <div class="scene-picker">
-            <p id="scene-picker-label">换一个场景，菜单栏跟着换。</p>
+            <p id="scene-picker-label">选个抽屉，看看菜单栏有什么变化。</p>
             <div class="scene-controls">
               <div class="scene-choices">
-                <div class="scene-tabs" role="tablist" aria-labelledby="scene-picker-label"><div class="scene-choice" role="presentation" data-scene="work" data-name="工作"><button id="scene-work" type="button" role="tab" aria-controls="scene-panel" aria-selected="true" tabindex="0" data-scene="work" data-status="已切换到工作场景，常驻图标保留。" disabled>工作</button><button class="scene-remove" type="button" aria-label="移除「工作」" title="移除「工作」" tabindex="0" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="social" data-name="社交"><button id="scene-social" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="social" data-status="已切换到社交场景，常驻图标保留。" disabled>社交</button><button class="scene-remove" type="button" aria-label="移除「社交」" title="移除「社交」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="create" data-name="创作"><button id="scene-create" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="create" data-status="已切换到创作场景，常驻图标保留。" disabled>创作</button><button class="scene-remove" type="button" aria-label="移除「创作」" title="移除「创作」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="meeting" data-name="会议"><button id="scene-meeting" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="meeting" data-status="已切换到会议场景，常驻图标保留。" disabled>会议</button><button class="scene-remove" type="button" aria-label="移除「会议」" title="移除「会议」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="focus" data-name="专注"><button id="scene-focus" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="focus" data-status="已切换到专注场景，常驻图标保留。" disabled>专注</button><button class="scene-remove" type="button" aria-label="移除「专注」" title="移除「专注」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
+                <div class="scene-tabs" role="tablist" aria-labelledby="scene-picker-label"><div class="scene-choice" role="presentation" data-scene="work" data-name="工作"><button id="scene-work" type="button" role="tab" aria-controls="scene-panel" aria-selected="true" tabindex="0" data-scene="work" data-status="已切换到「工作」，常驻图标仍然可见。" disabled>工作</button><button class="scene-remove" type="button" aria-label="移除「工作」" title="移除「工作」" tabindex="0" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="social" data-name="社交"><button id="scene-social" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="social" data-status="已切换到「社交」，常驻图标仍然可见。" disabled>社交</button><button class="scene-remove" type="button" aria-label="移除「社交」" title="移除「社交」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="create" data-name="创作"><button id="scene-create" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="create" data-status="已切换到「创作」，常驻图标仍然可见。" disabled>创作</button><button class="scene-remove" type="button" aria-label="移除「创作」" title="移除「创作」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="meeting" data-name="会议"><button id="scene-meeting" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="meeting" data-status="已切换到「会议」，常驻图标仍然可见。" disabled>会议</button><button class="scene-remove" type="button" aria-label="移除「会议」" title="移除「会议」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="scene-choice" role="presentation" data-scene="focus" data-name="专注"><button id="scene-focus" type="button" role="tab" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-scene="focus" data-status="已切换到「专注」，常驻图标仍然可见。" disabled>专注</button><button class="scene-remove" type="button" aria-label="移除「专注」" title="移除「专注」" tabindex="-1" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
                 <template id="scene-template">
                   <div class="scene-choice scene-draft">
                     <a class="scene-draft-link" href="#download" title="这里只供预览。打开屉就可以创建场景、添加图标。" aria-describedby="scene-draft-hint"></a>

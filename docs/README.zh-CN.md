@@ -4,7 +4,7 @@
 
 <h1 align="center">屉 · Cabinet</h1>
 
-<p align="center">给菜单栏留一点空间。</p>
+<p align="center">一款开源的 Mac 菜单栏管理工具。</p>
 
 <p align="center">
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-15803d?style=flat&amp;labelColor=1c2030" alt="许可：MIT" height="26"></a>
@@ -18,7 +18,15 @@
   <a href="README.zh-CN.md" title="简体中文 README"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-7c3aed?style=flat" alt="简体中文" height="26"></a>
 </p>
 
-屉（Cabinet）是个开源的 Mac 菜单栏小工具。把图标分成多行后，点一下屉就能切到下一行，也可以用快捷键直接选行。
+<p align="center"><strong>给菜单栏添个小柜子。</strong></p>
+
+<p align="center">
+  在意的，留在柜面。其余的，收进抽屉。<br>
+  工作一屉，听歌一屉，游戏一屉。<br>
+  下一个场景，下一个抽屉，下一组图标。<br>
+  让图标随你的生活自由组合。<br>
+  让菜单栏回归简单与宁静。
+</p>
 
 [下载最新版](https://github.com/Q1ngSong/Cabinet/releases/latest) · [首次安装](#首次安装)
 
@@ -27,7 +35,9 @@
 
 ## 演示
 
-工作用的图标收进一屉，听歌、聊天用的收进另一屉，控制和时钟就摆在柜面上，一直都能看见。
+屉（Cabinet）是个开源的 Mac 菜单栏小工具。把图标分成多行后，点一下屉就能切到下一行，也可以用快捷键直接选行。
+
+右键点击屉图标打开托盘，每个抽屉里的图标都会排成一行。下图选中了「工作」，菜单栏上只显示这一行的图标和常驻图标。
 
 [![当前选中「工作」行，常驻图标仍在菜单栏上。旁边展示了鼠标操作和默认快捷键。](../public/assets/images/cabinet-demo-zh-CN.png)](https://q1ngsong.github.io/Cabinet/zh.html#demo)
 

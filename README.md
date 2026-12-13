@@ -4,7 +4,7 @@
 
 <h1 align="center">Cabinet</h1>
 
-<p align="center">A little room for your menu bar.</p>
+<p align="center">An open-source menu bar manager for macOS.</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-15803d?style=flat&amp;labelColor=1c2030" alt="License: MIT" height="26"></a>
@@ -18,7 +18,18 @@
   <a href="docs/README.zh-CN.md" title="简体中文 README"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-7c3aed?style=flat" alt="简体中文" height="26"></a>
 </p>
 
-Cabinet is a small, open-source menu bar manager for macOS. Group your icons into rows. Click Cabinet's menu bar icon to switch to the next row, or use a keyboard shortcut to jump straight to the one you want.
+<p align="center"><strong>A nightstand for your menu bar.</strong></p>
+
+<p align="center">
+  Your favorites on top. The rest in drawers.<br>
+  One for work, one for music, one for games.
+</p>
+
+<p align="center">
+  When the day winds down, one click<br>
+  puts your work icons out of sight<br>
+  and your music controls within reach.
+</p>
 
 [Download Cabinet](https://github.com/Q1ngSong/Cabinet/releases/latest) · [Installation guide](#first-installation) · [简体中文](docs/README.zh-CN.md)
 
@@ -27,7 +38,9 @@ Cabinet is a small, open-source menu bar manager for macOS. Group your icons int
 
 ## Demo
 
-Tuck your work icons into one drawer and your music and chat icons into another. Control Center and the clock stay on top, always in sight.
+Cabinet is a small, open-source menu bar manager for macOS. Group your icons into rows. Click Cabinet's menu bar icon to switch to the next row, or use a keyboard shortcut to jump straight to the one you want.
+
+Right-click the icon to open the tray, where each drawer appears as a row of icons. Here, **Work** is selected. Its icons appear alongside the ones you always keep in view.
 
 [![The Work row is selected and pinned icons remain visible. The accompanying guide shows mouse controls and default keyboard shortcuts.](public/assets/images/cabinet-demo-en.png)](https://q1ngsong.github.io/Cabinet/#demo)
 
