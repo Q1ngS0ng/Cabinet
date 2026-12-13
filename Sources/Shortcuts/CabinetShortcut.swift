@@ -96,22 +96,33 @@ struct CabinetShortcut: Codable, Equatable, Sendable {
     var requiresModifierSides: Bool { modifierSides?.isSpecific == true }
     var mode: ShortcutMatchMode { requiresModifierSides ? .physical : .functional }
 
-    private static let digits = [kVK_ANSI_0, kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4,
-                                 kVK_ANSI_5, kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9]
-    private static let keypad = [kVK_ANSI_Keypad0, kVK_ANSI_Keypad1, kVK_ANSI_Keypad2, kVK_ANSI_Keypad3,
-                                 kVK_ANSI_Keypad4, kVK_ANSI_Keypad5, kVK_ANSI_Keypad6, kVK_ANSI_Keypad7,
-                                 kVK_ANSI_Keypad8, kVK_ANSI_Keypad9]
+    // Carbon key codes are not consecutive. The index is the digit on both keyboards.
+    private static let digitCodes: [(numberRow: Int, keypad: Int)] = [
+        (kVK_ANSI_0, kVK_ANSI_Keypad0), (kVK_ANSI_1, kVK_ANSI_Keypad1),
+        (kVK_ANSI_2, kVK_ANSI_Keypad2), (kVK_ANSI_3, kVK_ANSI_Keypad3),
+        (kVK_ANSI_4, kVK_ANSI_Keypad4), (kVK_ANSI_5, kVK_ANSI_Keypad5),
+        (kVK_ANSI_6, kVK_ANSI_Keypad6), (kVK_ANSI_7, kVK_ANSI_Keypad7),
+        (kVK_ANSI_8, kVK_ANSI_Keypad8), (kVK_ANSI_9, kVK_ANSI_Keypad9)
+    ]
+
+    var numberRowDigit: Int? { Self.digitCodes.firstIndex { $0.numberRow == keyCode } }
+    private var keypadDigit: Int? { Self.digitCodes.firstIndex { $0.keypad == keyCode } }
+
+    var digitAlias: UInt32? {
+        guard mode == .functional else { return nil }
+        if let numberRowDigit { return UInt32(Self.digitCodes[numberRowDigit].keypad) }
+        if let keypadDigit { return UInt32(Self.digitCodes[keypadDigit].numberRow) }
+        return nil
+    }
 
     var keyCodes: [UInt32] {
-        guard mode == .functional else { return [keyCode] }
-        if let digit = Self.digits.firstIndex(of: Int(keyCode)) { return [keyCode, UInt32(Self.keypad[digit])] }
-        if let digit = Self.keypad.firstIndex(of: Int(keyCode)) { return [keyCode, UInt32(Self.digits[digit])] }
-        return [keyCode]
+        guard let digitAlias else { return [keyCode] }
+        return [keyCode, digitAlias]
     }
 
     var keyLabel: String {
         if keyCode == kVK_Space { return L10n.text("shortcuts.space") }
-        if let digit = Self.keypad.firstIndex(of: Int(keyCode)) {
+        if let digit = keypadDigit {
             return mode == .physical ? L10n.text("shortcuts.keypad", String(digit)) : String(digit)
         }
         return key
@@ -147,7 +158,8 @@ struct CabinetShortcut: Codable, Equatable, Sendable {
     }
     static func rowDefault(_ index: Int) -> Self? {
         guard (0..<9).contains(index) else { return nil }
-        return Self(keyCode: UInt32(digits[index + 1]), modifiers: UInt32(optionKey), key: String(index + 1))
+        let digit = index + 1
+        return Self(keyCode: UInt32(digitCodes[digit].numberRow), modifiers: UInt32(optionKey), key: String(digit))
     }
     func conflicts(with other: Self) -> Bool {
         guard modifiers == other.modifiers, keyCodes.contains(where: other.keyCodes.contains) else { return false }
@@ -155,7 +167,7 @@ struct CabinetShortcut: Codable, Equatable, Sendable {
         return modifierSides.overlaps(otherSides)
     }
     func matches(keyCode: UInt32, flags: UInt) -> Bool {
-        (self.keyCode == keyCode || (!requiresModifierSides && keyCodes.contains(keyCode)))
+        (self.keyCode == keyCode || digitAlias == keyCode)
             && modifiers == Self.carbonModifiers(flags)
             && modifierSides?.matches(flags: flags) != false
     }
