@@ -117,6 +117,19 @@ sh scripts/build.sh
 
 使用自己的证书时，可在构建前设置 `CABINET_SIGNING_IDENTITY`。本地可选的 `Configuration/signing.json` 用于固定证书，已加入忽略列表；存在此配置时，构建会校验固定身份，不会静默退回临时签名。维护者的本机签名配置不随源码分发。
 
+## 从哪里读代码
+
+[CabinetApp](../Sources/CabinetApp.swift) 启动应用，[CabinetModel](../Sources/CabinetModel.swift) 连接行切换、设置和托盘。
+
+| 想改什么 | 从这里开始 |
+| --- | --- |
+| 扫描后显示哪些图标 | [项目发现](../Sources/MenuBar/Discovery/NativeMenuBarInventory.swift) 记录每个进程的读取结果，[清单缓存](../Sources/MenuBar/Discovery/MenuBarInventoryCache.swift) 决定读取不完整时保留哪些项目。同一应用可以有多个图标。 |
+| 切换行时的行为 | [行导航](../Sources/MenuBar/MenuBarRowNavigator.swift) 选择目标行，[NativeMenuBarService](../Sources/MenuBar/NativeMenuBarService.swift) 负责显隐和故障恢复。项目按 `selectionKey` 分配到行。 |
+| 设置和托盘 | [编辑器](../Sources/Settings/NativeMenuBarRowsSettingsModel.swift) 保存尚未应用的草稿。[托盘](../Sources/MenuBar/Tray/CabinetTray.swift) 通过 `CabinetModel.trayContent` 读取已应用的行。 |
+| 快捷键 | [CabinetShortcut](../Sources/Shortcuts/CabinetShortcut.swift) 定义按键匹配规则，[CabinetShortcuts](../Sources/Shortcuts/CabinetShortcuts.swift) 注册快捷键。 |
+
+在仓库根目录运行 `python3 scripts/localization.py` 和 `python3 scripts/contributors.py` 检查随应用分发的数据。只有本地存在 `Tests/CabinetTests` 目录时，Swift 才会启用测试目标。修改菜单栏行为时，请说明操作步骤、预期出现的图标和实际看到的图标。
+
 ## 关键接口参考
 
 [菜单栏核心功能与接口参考](MENUBAR_APIS.zh-CN.md) · [English](MENUBAR_APIS.md)：先介绍项目发现、权限、可见性控制与恢复，再说明行切换、托盘及快捷键所依赖的接口，供开发者学习和审核。
