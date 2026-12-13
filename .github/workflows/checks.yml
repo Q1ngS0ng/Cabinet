@@ -1,0 +1,40 @@
+name: Source checks
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source:
+    name: Resources and Swift syntax
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate language files
+        run: python3 scripts/localization.py
+
+      - name: Validate bundled contributor data
+        run: python3 scripts/contributors.py
+
+      - name: Check Swift syntax
+        run: |
+          swiftc --version
+          swiftc -frontend -parse Package.swift
+          if [ -z "$(find Sources -type f -name '*.swift' -print -quit)" ]; then
+            echo "::error::No Swift files found under Sources"
+            exit 1
+          fi
+          find Sources -type f -name '*.swift' -exec swiftc -frontend -parse {} +
