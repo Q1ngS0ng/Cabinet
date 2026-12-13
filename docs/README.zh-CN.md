@@ -12,6 +12,7 @@
   <a href="https://q1ngsong.github.io/Cabinet/zh.html"><img src="https://img.shields.io/badge/Website-1c2030?style=flat" alt="网站" height="26"></a>
   <a href="https://github.com/Q1ngSong/Cabinet/releases" title="所有版本的全部 Release 附件累计下载次数"><img src="https://img.shields.io/github/downloads/Q1ngSong/Cabinet/total?style=flat&amp;label=%E4%B8%8B%E8%BD%BD%E9%87%8F&amp;color=4c8dff&amp;labelColor=1c2030" alt="发行附件下载量" height="26"></a>
   <a href="https://github.com/Q1ngSong/Cabinet/releases"><img src="https://img.shields.io/badge/All%20releases-1c2030?style=flat" alt="所有版本" height="26"></a>
+  <a href="#社区交流"><img src="https://img.shields.io/badge/QQ%20%E7%BE%A4-096be8?style=flat" alt="QQ 群" height="26"></a>
   <a href="#使用"><img src="https://img.shields.io/badge/Quick%20start-1c2030?style=flat" alt="快速上手" height="26"></a>
   <a href="#支持"><img src="https://img.shields.io/badge/Support-1c2030?style=flat" alt="支持屉" height="26"></a>
   <a href="../README.md" title="English README"><img src="https://img.shields.io/badge/English-7c3aed?style=flat" alt="English" height="26"></a>
@@ -125,6 +126,10 @@ sh scripts/build.sh
 Fork 仓库时，请**取消勾选「Copy the main branch only」**，这样你的 Fork 就会包含 `develop`。按[贡献指南](CONTRIBUTING.zh-CN.md)从 `develop` 新建分支，再向 `Q1ngSong/Cabinet:develop` 提交 PR。
 
 不方便提交 PR？可以直接[提 Issue](https://github.com/Q1ngSong/Cabinet/issues/new/choose) 反馈问题或提出建议，无需 Fork。中英文都可以。
+
+## 社区交流
+
+想看看大家怎么整理菜单栏？[加入 Cabinet QQ 群](https://qm.qq.com/q/2685aEFmmM)，也可以在 QQ 中搜索群号 **1140285140**。
 
 ## 支持
 

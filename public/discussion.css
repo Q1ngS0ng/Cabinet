@@ -1,0 +1,25 @@
+.download-column { --action-width: 15.375rem; }
+.download-actions { display: grid; grid-template-columns: auto auto; justify-content: space-between; column-gap: 6px; }
+.download-actions .button { grid-column: 1 / -1; }
+.download-actions .other-releases, .discuss { min-height: 38px; }
+.discuss { display: inline-flex; align-items: center; gap: 4px; color: #085fc8; font-size: .8125rem; font-weight: 550; line-height: 1.5; text-underline-offset: 4px; }
+.discuss:is(:hover, :focus-visible) { text-decoration: underline; }
+
+#qq-dialog { width: min(328px, 100% - 32px); max-height: calc(100dvh - 28px); padding: 0; border: 0; border-radius: 22px; background: white; color: var(--ink); text-align: center; box-shadow: 0 26px 80px #0d1e3b3d, 0 4px 18px #112f571c; }
+#qq-dialog::backdrop { background: #1320344a; backdrop-filter: blur(3px); }
+#qq-dialog form { padding: 26px 24px 12px; }
+#qq-dialog h2 { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 1.25rem; line-height: 1.4; letter-spacing: -.03em; }
+#qq-dialog p { margin: 5px auto 15px; color: var(--muted); font-size: .8125rem; }
+#qq-dialog button { border: 0; background: transparent; font: inherit; cursor: pointer; }
+#qq-dialog button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.qq-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #53627a; }
+#qq-dialog .qq-close:hover { background: var(--paper); }
+.qq-code { display: block; height: auto; margin: auto; border: 1px solid var(--line); border-radius: 14px; }
+.qq-group { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 10px; margin: 7px auto 11px; line-height: 1.4; }
+#qq-number { font-variant-numeric: tabular-nums; user-select: all; letter-spacing: .03em; }
+#qq-dialog #qq-copy { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 2px; font-size: .8125rem; font-weight: 500; color: #0964cb; }
+#qq-copy:hover { text-decoration: underline; }
+.qq-join { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 12px; background: #096be8; color: white; font-size: .9375rem; font-weight: 550; }
+.qq-join:hover { background: #075ecc; }
+.qq-save { display: inline-flex; align-items: center; min-height: 44px; font-size: .8125rem; color: #516078; }
+.qq-save:hover { color: #096be8; }
