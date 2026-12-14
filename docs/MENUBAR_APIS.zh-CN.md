@@ -20,10 +20,10 @@
 
 | 编号 | 功能 | 依赖接口 / 协议 | 性质 | 实现与审核要点 | 源码入口 |
 | --- | --- | --- | --- | --- | --- |
-| D01 | 检查辅助功能权限 | `AXIsProcessTrusted`、`AXIsProcessTrustedWithOptions` [A7](https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions) | 公开 | 读取菜单栏项目前，屉会检查权限，必要时提示用户授权。提示框异步弹出，本次检查仍返回提示前的状态。授权后还要确认系统能否控制图标。 | [CabinetModel.swift:105](../Sources/CabinetModel.swift#L105) |
+| D01 | 检查辅助功能权限 | `AXIsProcessTrusted`、`AXIsProcessTrustedWithOptions` [A7](https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions) | 公开 | 读取菜单栏项目前，屉会检查权限，必要时提示用户授权。提示框异步弹出，本次检查仍返回提示前的状态。授权后还要确认系统能否控制图标。 | [CabinetModel.swift:120](../Sources/CabinetModel.swift#L120) |
 | D02 | 读取菜单栏项目信息 | `AXUIElementCreateApplication`、`CopyAttributeValue`、`CopyMultipleAttributeValues`、`AXValueGetValue` [A8](https://developer.apple.com/documentation/applicationservices/axuielement_h) | 公开 | 读取项目的角色、标识、名称、位置和大小。这里不会读取图标像素。目标进程已经退出和暂时无响应需要分别处理。 | [AXRead.swift:25](../Sources/Core/AXRead.swift#L25) |
-| D03 | 限制遍历范围并核对所属进程 | `AXUIElementGetAttributeValueCount`、`CopyAttributeValues`、`GetPid`、`SetMessagingTimeout` [A8](https://developer.apple.com/documentation/applicationservices/axuielement_h) | 公开 | 屉限制每次读取的子元素数量，并核对它们所属的进程。AXRead 的 0.15 秒超时只适用于单次调用。完整扫描可能更久，调用超时也不能当作没有子元素。 | [NativeMenuBarInventory.swift:317](../Sources/MenuBar/Discovery/NativeMenuBarInventory.swift#L317) |
-| D04 | 查找菜单栏附加项和代理显示的图标 | `AXExtrasMenuBar`（SDK 的 `kAXExtrasMenuBarAttribute`）[H3]；MenuBarAgent / TextInputMenuAgent 树形态 | 混合 | 屉先读取菜单栏附加项，必要时检查负责渲染的代理节点。SDK 头文件公开了这个属性。进程名、代理关系和元素层级都可能变化，使用前需要核对。 | [NativeMenuBarInventory.swift:495](../Sources/MenuBar/Discovery/NativeMenuBarInventory.swift#L495) |
+| D03 | 限制遍历范围并核对所属进程 | `AXUIElementGetAttributeValueCount`、`CopyAttributeValues`、`GetPid`、`SetMessagingTimeout` [A8](https://developer.apple.com/documentation/applicationservices/axuielement_h) | 公开 | 屉限制每次读取的子元素数量，并核对它们所属的进程。AXRead 的 0.15 秒超时只适用于单次调用。完整扫描可能更久，调用超时也不能当作没有子元素。 | [AXRead.swift:100](../Sources/Core/AXRead.swift#L100) |
+| D04 | 查找菜单栏附加项和代理显示的图标 | `AXExtrasMenuBar`（SDK 的 `kAXExtrasMenuBarAttribute`）[H3]；MenuBarAgent / TextInputMenuAgent 树形态 | 混合 | 屉先读取菜单栏附加项，必要时检查负责渲染的代理节点。SDK 头文件公开了这个属性。进程名、代理关系和元素层级都可能变化，使用前需要核对。 | [NativeMenuBarInventory.swift:486](../Sources/MenuBar/Discovery/NativeMenuBarInventory.swift#L486) |
 
 ## 控制图标可见性与恢复
 
@@ -53,6 +53,14 @@
 | F07 | 在设置中移动图标和调整顺序 | `NSItemProvider`、`Transferable`、`UTType`、`NSDraggingDestination`、`NSDraggingInfo` | 公开 + 项目归属逻辑 | 拖放数据带有来源行。跨行拖动先更新草稿，点击「应用」后才生效。拖动过程不会移动系统菜单栏里的图标。屉在 prepare 阶段关闭系统的落位动画。 | [MenuBarItemDrag.swift:8](../Sources/Settings/MenuBarItemDrag.swift#L8) |
 | F08 | 用应用图标标明项目归属 | `NSRunningApplication.icon`、`NSWorkspace.urlForApplication / icon(forFile:)` | 公开 | 预览使用应用自带的图标，不会截取菜单栏画面，也无需屏幕录制权限。 | [MenuBarIconCache.swift:69](../Sources/MenuBar/MenuBarIconCache.swift#L69) |
 | F09 | 识别当前输入源 | `TISCopyCurrentKeyboardInputSource`、`TISGetInputSourceProperty` [H1] | 公开 Carbon | 同一个宿主进程可以对应多个输入源。屉按当前输入源的 ID 查找和缓存图标。IconRef 回退路径使用的 NSImage(iconRef:) 自 macOS 11 起已弃用 [H2]。 | [MenuBarSystemIcons.swift:134](../Sources/MenuBar/MenuBarSystemIcons.swift#L134) |
+
+## 菜单栏数字提醒（Beta）
+
+「稳定」仅检测已勾选的已验证应用。「所有」允许用户勾选其他符合条件的应用。切回「稳定」会移除范围外的勾选。普通图标发现不受此设置影响。
+
+[读取器](../Sources/MenuBar/BadgeReveal/MenuBarBadgeReader.swift)沿用辅助功能权限，仅在目标进程的菜单栏中读取项目的 `AXTitle`。每个进程每轮最多遍历 128 个子项，复制前先检查数量。空白或零表示无数字，正整数表示当前数字，无法取得可用标题时标为不可用。仅靠颜色或红点无法判断未读。
+
+[监测器](../Sources/MenuBar/BadgeReveal/BadgeRevealMonitor.swift)按应用取可用读数的最大值，每批结束后再等 2 秒开始下一批。读取失败时保留该进程上次的有效数字，计时照常继续。确认清零时更新为零，移除进程时丢弃其读数。菜单栏服务从当前行要求隐藏的应用中临时排除提醒项，保留原有的行归属。
 
 ## 接口资料与 SDK 核对
 

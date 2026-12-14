@@ -54,6 +54,19 @@ final class CabinetModel {
     var showMenuBarIcon = UserDefaults.standard.object(forKey: "showMenuBarIcon") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showMenuBarIcon, forKey: "showMenuBarIcon") }
     }
+    var badgeRevealDuration = BadgeRevealDuration(
+        rawValue: UserDefaults.standard.integer(forKey: "badgeRevealDurationBeta")) ?? .untilClear {
+        didSet {
+            UserDefaults.standard.set(badgeRevealDuration.rawValue, forKey: "badgeRevealDurationBeta")
+            service.badgeReveal.duration = badgeRevealDuration
+        }
+    }
+    var badgeSelection = BadgeRevealSelection(defaults: .standard) {
+        didSet {
+            badgeSelection.save(to: .standard)
+            service.setBadgeRevealApps(badgeSelection.enabled)
+        }
+    }
     var notificationCenterLinkEnabled = UserDefaults.standard.bool(forKey: "notificationCenterLinkBeta") {
         didSet {
             UserDefaults.standard.set(notificationCenterLinkEnabled, forKey: "notificationCenterLinkBeta")
@@ -89,6 +102,8 @@ final class CabinetModel {
             shortcuts.updateRows(service.rowConfiguration)
             await editor.refresh()
         }
+        service.badgeReveal.duration = badgeRevealDuration
+        service.setBadgeRevealApps(badgeSelection.enabled)
         applyAppearance()
     }
 
@@ -191,6 +206,6 @@ final class CabinetModel {
     }
 
     private func applyAppearance() { NSApp.appearance = nativeAppearance }
-    private var observesMenuBar: Bool { trayVisible || windowVisible && (page == .menuBar || page == .diagnostics) }
+    private var observesMenuBar: Bool { trayVisible || windowVisible && (page == .menuBar || page == .diagnostics || page == .beta) }
     private func updateObservation() { editor.setVisible(observesMenuBar) }
 }

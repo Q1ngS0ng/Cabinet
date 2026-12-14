@@ -314,15 +314,6 @@ enum NativeMenuBarInventory {
         guard !wanted.isEmpty else { return [:] }
         let deadline = ContinuousClock.now.advanced(by: .seconds(1))
         var found: [Int32: Item] = [:]
-        func children(_ node: AXUIElement, limit: Int) -> [AXUIElement]? {
-            var count: CFIndex = 0
-            guard AXUIElementGetAttributeValueCount(node, kAXChildrenAttribute as CFString, &count) == .success,
-                  count > 0, count <= limit else { return nil }
-            var value: CFArray?
-            guard AXUIElementCopyAttributeValues(node, kAXChildrenAttribute as CFString, 0, count, &value) == .success,
-                  let values = value as? [AXUIElement], values.count == count else { return nil }
-            return values
-        }
         for rendererPID in rendererPIDs {
             guard !Task.isCancelled, ContinuousClock.now < deadline else { return found }
             guard let windows = AXRead.attribute(AXRead.application(rendererPID), kAXWindowsAttribute) as? [AXUIElement],
@@ -334,7 +325,7 @@ enum NativeMenuBarInventory {
                 guard AXUIElementGetPid(window, &windowPID) == .success, windowPID == rendererPID,
                       AXRead.string(AXRead.attribute(window, kAXRoleAttribute)) == kAXWindowRole,
                       let windowFrame = try? AXRead.frame(of: window).get(), isMenuBarRendererWindow(windowFrame),
-                      let slots = children(window, limit: 256) else { continue }
+                      let slots = AXRead.children(window, limit: 256) else { continue }
                 for slot in slots {
                     guard !Task.isCancelled, ContinuousClock.now < deadline else { return found }
                     AXUIElementSetMessagingTimeout(slot, AXRead.timeout)
@@ -342,7 +333,7 @@ enum NativeMenuBarInventory {
                     guard AXUIElementGetPid(slot, &slotPID) == .success, slotPID == rendererPID,
                           AXRead.string(AXRead.attribute(slot, kAXRoleAttribute)) == kAXGroupRole,
                           let slotFrame = try? AXRead.frame(of: slot).get(),
-                          let references = children(slot, limit: 16) else { continue }
+                          let references = AXRead.children(slot, limit: 16) else { continue }
                     var pids: [Int32] = []
                     for reference in references {
                         var pid: pid_t = 0

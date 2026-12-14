@@ -57,6 +57,10 @@ final class NativeMenuBarService: MenuBarService {
     private let now: () -> ContinuousClock.Instant
     private let feed = Broadcaster<Void>()
     private var inventoryCache = MenuBarInventoryCache()
+    let badgeReveal: BadgeRevealMonitor
+    private var badgeRevealApps = Set<String>()
+    // Inventory follows the row even while a reminder makes an icon visible.
+    private var hiddenByRow = Set<String>()
     private var hidden = Set<String>()
     private var hiddenSystemItems = Set<Int>()
     private var appliedAllowlist: Set<String>?
@@ -86,6 +90,7 @@ final class NativeMenuBarService: MenuBarService {
 
     init(configuration: MenuBarRows, currentRow: Int = 0,
          backend: (any MenuBarVisibilityBackend)? = nil,
+         badgeReveal: BadgeRevealMonitor? = nil,
          inputMenu: (any SystemItemVisibilityBackend)? = nil,
          siri: (any SystemItemVisibilityBackend)? = nil,
          vpn: (any SystemItemVisibilityBackend)? = nil,
@@ -101,6 +106,7 @@ final class NativeMenuBarService: MenuBarService {
                                       names: configuration.names, visibility: configuration.visibility, ids: configuration.ids)
         self.currentRow = rowConfiguration.visibleRow(atOrAfter: currentRow)
         self.backend = backend ?? NativeMenuBarVisibility()
+        self.badgeReveal = badgeReveal ?? BadgeRevealMonitor()
         systemItems = IndependentSystemItems(inputMenu: inputMenu, siri: siri, vpn: vpn, timeMachine: timeMachine)
         self.scan = scan; self.available = available; self.sessionState = sessionState
         self.observeWorkspace = observeWorkspace; self.save = save
@@ -108,6 +114,19 @@ final class NativeMenuBarService: MenuBarService {
         self.now = now
         self.notifications = notifications; self.workspaceNotifications = workspaceNotifications
         systemItems.onChange = { [weak self] in self?.feed.send(()) }
+        self.badgeReveal.canRead = { [weak self] in
+            guard let self else { return false }
+            // A validated recovery scan can resume sampling before its old failure is cleared.
+            return started && isAvailable && !manuallySuspended && notificationCenterReveal == nil
+        }
+        self.badgeReveal.onChange = { [weak self] in self?.applicationsChanged() }
+    }
+
+    func setBadgeRevealApps(_ apps: Set<String>) {
+        guard apps != badgeRevealApps else { return }
+        badgeRevealApps = apps
+        badgeReveal.restrict(to: apps)
+        applicationsChanged()
     }
 
     func start() {
@@ -243,6 +262,7 @@ final class NativeMenuBarService: MenuBarService {
         epoch += 1
         reconcileTask?.cancel(); reconcileTask = nil
         applicationRefreshTask?.cancel(); applicationRefreshTask = nil; applicationsDirty = false
+        badgeReveal.stop()
         resetAssessment()
         return token
     }
@@ -305,7 +325,7 @@ final class NativeMenuBarService: MenuBarService {
         if let system = item.systemIdentifier.flatMap(NativeMenuBarSystemItem.init(identifier:)) {
             return hiddenSystemItems.contains(system.rawValue)
         }
-        return hidden.contains(item.bundleID)
+        return hiddenByRow.contains(item.bundleID)
     }
 
     private func update(configuration: MenuBarRows, row: Int, persist: Bool) async -> Bool {
@@ -335,7 +355,8 @@ final class NativeMenuBarService: MenuBarService {
         lastScan = now()
         if inventoryCache.reconcile(
             snapshot,
-            hiddenBundles: hidden,
+            // The owner can still return empty after a temporary reveal, including at expiry.
+            hiddenBundles: hiddenByRow,
             hiddenSystemItems: hiddenSystemItems,
             availableControls: systemItems.available
         ) {
@@ -363,14 +384,13 @@ final class NativeMenuBarService: MenuBarService {
                     || retainsHiddenIdentity($0, running: running)
                     || confirmedExtras.contains($0.selectionKey))
         }
-        let hiding: Set<String> = notificationCenterReveal != nil ? [] : Set(concealed.filter {
+        let requestedHidden: Set<String> = notificationCenterReveal != nil ? [] : Set(concealed.filter {
             $0.systemIdentifier == nil && !NativeMenuBarInventory.isSystemHost($0.bundleID)
         }.map(\.bundleID))
         let hidingSystemItems: Set<Int> = notificationCenterReveal != nil ? [] : Set(concealed.compactMap {
             $0.systemIdentifier.flatMap(NativeMenuBarSystemItem.init(identifier:))?.rawValue
         })
         let hideIndependent = Set(concealed.compactMap(IndependentSystemItems.identify))
-        let needsRestriction = !hiding.isEmpty || !hidingSystemItems.isEmpty
         // Only an observed item with no bundle identity cannot be exempted from the allowlist.
         let needsAssessment = notificationCenterReveal == nil && candidates.contains {
             !NativeMenuBarInventory.isSystemHost($0.bundleID)
@@ -383,6 +403,12 @@ final class NativeMenuBarService: MenuBarService {
             log.problem("Native menu bar inventory failed: \(reason)")
             return fail("menuBar.native.incomplete", detail: reason)
         }
+        let revealed = badgeReveal.reconcile(
+            enabled: badgeRevealApps.subtracting(snapshot.unregisteredBundleIdentifiers),
+            items: items, hiding: requestedHidden
+        )
+        let hiding = requestedHidden.subtracting(revealed)
+        let needsRestriction = !hiding.isEmpty || !hidingSystemItems.isEmpty
         var allowed = running.subtracting(hiding)
         allowed.insert(MenuBarItem.managerBundleID)
         if let own = Bundle.main.bundleIdentifier { allowed.insert(own) }
@@ -408,6 +434,7 @@ final class NativeMenuBarService: MenuBarService {
             needsVisibilityRefresh = false
         }
         if !(await applySystemItems(hideIndependent, hiding: false, revision: revision)) { return false }
+        hiddenByRow = requestedHidden
         hidden = hiding
         hiddenSystemItems = hidingSystemItems
         let recovered = failureKey != nil
@@ -440,10 +467,11 @@ final class NativeMenuBarService: MenuBarService {
 
     private func resetAssessment() {
         backend.reset(); appliedAllowlist = nil; appliedSystemAllowlist = nil
-        hidden = []; hiddenSystemItems = []; needsVisibilityRefresh = false
+        hiddenByRow = []; hidden = []; hiddenSystemItems = []; needsVisibilityRefresh = false
     }
 
     private func revealAll() {
+        badgeReveal.stop()
         resetAssessment()
         systemItems.reset()
     }
@@ -456,6 +484,7 @@ final class NativeMenuBarService: MenuBarService {
     /// Permission loss, cancellation and leaving the console still release everything.
     private func pauseOrReleaseVisibility() {
         if !Task.isCancelled, canRetainVisibility {
+            badgeReveal.stop()
             lastScan = nil; needsVisibilityRefresh = true
         } else { revealAll() }
     }
@@ -523,6 +552,7 @@ final class NativeMenuBarService: MenuBarService {
         lastDisplayLayout = layout
         epoch += 1; lastScan = nil
         if refreshesVisibility, canRetainVisibility {
+            badgeReveal.stop()
             log.note("Native menu bar environment refresh preserving visibility: \(reason.rawValue)")
             needsVisibilityRefresh = true
             // Let an in-flight activation finish: cancellation would release its active

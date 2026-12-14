@@ -95,4 +95,17 @@ enum AXRead {
     static func set(_ element: AXUIElement, _ attribute: String, _ value: CFTypeRef) -> AXFailure? {
         AXFailure(AXUIElementSetAttributeValue(element, attribute as CFString, value))
     }
+
+    /// Check the budget before copying, and reject a short read if the tree changed.
+    static func children(_ node: AXUIElement, limit: Int) -> [AXUIElement]? {
+        let attribute = kAXChildrenAttribute as CFString
+        var count: CFIndex = 0
+        guard AXUIElementGetAttributeValueCount(node, attribute, &count) == .success,
+              count >= 0, count <= limit else { return nil }
+        if count == 0 { return [] }
+        var value: CFArray?
+        guard AXUIElementCopyAttributeValues(node, attribute, 0, count, &value) == .success,
+              let children = value as? [AXUIElement], children.count == count else { return nil }
+        return children
+    }
 }

@@ -201,6 +201,7 @@ private struct BetaPage: View {
                 Text(L10n.text("settings.notificationCenterLinkBetaHint"))
                     .font(.caption).foregroundStyle(.secondary)
             }
+            BadgeRevealSection(model: model)
         }.settingsFormStyle()
     }
 }
