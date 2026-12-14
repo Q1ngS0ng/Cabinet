@@ -29,12 +29,14 @@ struct CabinetTutorialKeyboard: NSViewRepresentable {
                      kVK_ANSI_Semicolon: "Semicolon", kVK_ANSI_Quote: "Quote", kVK_Return: "Return",
                      kVK_ANSI_N: "N", kVK_ANSI_M: "M", kVK_ANSI_Comma: "Comma", kVK_ANSI_Period: "Period",
                      kVK_ANSI_Slash: "Slash", kVK_Space: "Space", kVK_LeftArrow: "ArrowLeft",
-                     kVK_RightArrow: "ArrowRight", kVK_UpArrow: "ArrowUp", kVK_DownArrow: "ArrowDown",
-                     kVK_ANSI_1: "Digit1", kVK_ANSI_2: "Digit2", kVK_ANSI_3: "Digit3",
-                     kVK_ANSI_4: "Digit4", kVK_ANSI_5: "Digit5", kVK_ANSI_6: "Digit6",
-                     kVK_ANSI_7: "Digit7", kVK_ANSI_8: "Digit8", kVK_ANSI_9: "Digit9"]
-        keys.append(Key(id: codes[Int(shortcut.keyCode)] ?? "Target",
-                        label: shortcut.keyLabel))
+                     kVK_RightArrow: "ArrowRight", kVK_UpArrow: "ArrowUp", kVK_DownArrow: "ArrowDown"]
+        let id: String
+        if let digit = shortcut.numberRowDigit, digit > 0 {
+            id = "Digit\(digit)"
+        } else {
+            id = codes[Int(shortcut.keyCode)] ?? "Target"
+        }
+        keys.append(Key(id: id, label: shortcut.keyLabel))
         return keys
     }
 

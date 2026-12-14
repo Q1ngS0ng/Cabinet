@@ -121,6 +121,27 @@ final class CabinetModel {
         log.note("Accessibility=\(accessibilityGranted), serviceAvailable=\(editor.available), items=\(editor.discoveredItemCount), issue=\(diagnosticsIssue ?? "none")")
     }
 
+    struct TrayContent {
+        let configuration: MenuBarRows
+        let selectedRow: Int
+        let items: [MenuBarItem]
+        let images: [String: CGImage]
+    }
+
+    /// Show applied memberships while the navigator previews a pending selection.
+    var trayContent: TrayContent {
+        // The native current row is not observable. Track its published mirror as well.
+        _ = editor.currentRow
+        let configuration = editor.baseline
+        let items = configuration.selectedKeys.sorted().flatMap { editor.rowItems(for: $0) }
+        var images = editor.images
+        for item in items where images[item.id] == nil {
+            images[item.id] = editor.icons.preview(for: item)?.image
+        }
+        return TrayContent(configuration: configuration, selectedRow: navigator.selectedRow,
+                           items: items, images: images)
+    }
+
     var diagnosticsIssue: String? {
         accessibilityGranted ? editor.unavailableReason
             : L10n.text("diagnostics.accessMissing")

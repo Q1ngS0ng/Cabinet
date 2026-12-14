@@ -10,7 +10,7 @@ enum NativeMenuExtraInventory {
     /// The private query is synchronous IPC to SystemUIServer and cannot be cancelled.
     /// Run it off the cooperative pool and stop waiting after `timeout` or cancellation.
     static func read(timeout: Duration) async -> [NativeMenuExtra: NativeMenuExtraAPI.Reading]? {
-        await bounded(timeout: timeout, gate: NativeMenuExtraAPI.gate, read)
+        await bounded(timeout: timeout, gate: NativeMenuExtraAPI.gate) { read() }
     }
 
     /// Nil means timed out, cancelled, or a previous call is still blocked. At most one

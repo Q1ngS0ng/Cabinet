@@ -101,21 +101,18 @@ import Observation
         observationRevision += 1
         let revision = observationRevision
         withObservationTracking {
-            let editor = model.editor
-            let configuration = editor.baseline
-            let items = configuration.selectedKeys.sorted().flatMap { editor.rowItems(for: $0) }
-            _ = editor.currentRow
+            let content = model.trayContent
             _ = model.language
-            let current = model.navigator.selectedRow
+            let current = content.selectedRow
             // Inventory refreshes update behind the snapshot; a new row must respond immediately.
             if displayedRow != current { animation.finish(); displayedRow = current }
             panel.appearance = model.nativeAppearance
             panel.setAccessibilityLabel(AppIdentity.displayName)
-            view.show(items: items, configuration: configuration,
+            view.show(items: content.items, configuration: content.configuration,
                       current: current,
                       message: model.diagnosticsIssue)
-            for item in items {
-                view.updateImage(editor.images[item.id] ?? editor.icons.preview(for: item)?.image, for: item.id)
+            for item in content.items {
+                view.updateImage(content.images[item.id], for: item.id)
             }
             position(); view.layoutSubtreeIfNeeded(); view.revealSelection()
         } onChange: { [weak self] in

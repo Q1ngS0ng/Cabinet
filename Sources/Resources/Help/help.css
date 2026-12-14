@@ -63,12 +63,16 @@ body.reduce-motion .support-burst{display:none}
 .release-changes li::marker{color:var(--muted)}
 @media(max-width:430px){.tabs{margin-inline:16px;gap:1px}.tabs button{font-size:10px;padding-inline:3px}}
 /* Keep project links available on every help tab, alongside the app title. */
+.identity-heading{flex-wrap:wrap;row-gap:6px}
 .project-links .small-link{min-height:28px;gap:6px;padding:6px 9px;white-space:nowrap;font-weight:500;color:var(--link-ink);background:var(--link-surface);border-color:var(--link-border)}
 .project-links .small-link:hover{color:var(--link-ink);background:var(--link-hover);border-color:var(--link-ink)}
 .project-link-about{--link-ink:#2364b6;--link-surface:#eaf3ff;--link-border:#c7ddfa;--link-hover:#dcecff}
 .project-link-github{--link-ink:#7143a5;--link-surface:#f3edfc;--link-border:#e1d0f5;--link-hover:#eadff8}
 .project-link-feedback{--link-ink:#19735b;--link-surface:#e8f5ef;--link-border:#c4e6d8;--link-hover:#d8eee4}
+html:not([lang="zh-Hans"]) .project-link-qq{display:none}
+.project-link-qq{--link-ink:#99500f;--link-surface:#fff3e3;--link-border:#f4d8b5;--link-hover:#ffe8c9}
 .dark .project-link-about{--link-ink:#a8cfff;--link-surface:#263c57;--link-border:#355579;--link-hover:#304d6e}
 .dark .project-link-github{--link-ink:#d8baff;--link-surface:#41314f;--link-border:#5e4475;--link-hover:#513c65}
 .dark .project-link-feedback{--link-ink:#9bdcc5;--link-surface:#263f36;--link-border:#355b4c;--link-hover:#315045}
+.dark .project-link-qq{--link-ink:#ffcc91;--link-surface:#493624;--link-border:#6a4d31;--link-hover:#5c432d}
 @media(max-width:540px){.identity-heading{gap:8px}.project-links{gap:4px}.project-links .small-link{width:28px;height:28px;padding:0}.project-links .small-link span{display:none}}

@@ -29,7 +29,7 @@ final class NativeMenuBarService: MenuBarService {
     var visibilityIsSuspended: Bool { suspended }
     private(set) var rowConfiguration: MenuBarRows
     private(set) var currentRow: Int
-    var inventoryRevision: Int? { inventoryGeneration }
+    var inventoryRevision: Int? { inventoryCache.revision }
     var selectedKeys: Set<String> { rowConfiguration.selectedKeys }
     var isAvailable: Bool {
         canRetainVisibility && !systemSleeping && !screensSleeping && sessionState() == .active
@@ -56,14 +56,11 @@ final class NativeMenuBarService: MenuBarService {
     private let workspaceNotifications: NotificationCenter?
     private let now: () -> ContinuousClock.Instant
     private let feed = Broadcaster<Void>()
-    private var known: [String: MenuBarItem] = [:]
-    private var inventoryGeneration = 0
-    private var availableSystemItems = Set<IndependentSystemItems.Kind>()
+    private var inventoryCache = MenuBarInventoryCache()
     private var hidden = Set<String>()
     private var hiddenSystemItems = Set<Int>()
     private var appliedAllowlist: Set<String>?
     private var appliedSystemAllowlist: Set<Int>?
-    private var running = Set<String>()
     private var started = false
     private var updating = false
     private var restoringRevision: Int?
@@ -155,7 +152,9 @@ final class NativeMenuBarService: MenuBarService {
         reconcileTask?.cancel(); reconcileTask = nil
         applicationRefreshTask?.cancel(); applicationRefreshTask = nil; applicationsDirty = false
         observers.forEach { $0.0.removeObserver($0.1) }; observers = []
-        revealAll(); known = [:]; running = []; lastScan = nil
+        revealAll()
+        inventoryCache.removeAllItems()
+        lastScan = nil
         resumeWaiters()
     }
 
@@ -176,7 +175,7 @@ final class NativeMenuBarService: MenuBarService {
         if !updating, lastScan == nil || now() - lastScan! >= .seconds(5) {
             _ = await update(configuration: rowConfiguration, row: currentRow, persist: false)
         }
-        return known.values.map { item in
+        return inventoryCache.items.map { item in
             let systemHidden = item.systemIdentifier.flatMap(NativeMenuBarSystemItem.init(identifier:))
                 .map { hiddenSystemItems.contains($0.rawValue) } ?? false
             let independent = IndependentSystemItems.identify(item)
@@ -287,7 +286,7 @@ final class NativeMenuBarService: MenuBarService {
                         && !$0.selectionKey.hasPrefix("session:") }
                     return siri.count == 1 ? [siri[0].selectionKey] : [key]
                 }
-                if host == "com.apple.textinputmenuagent", key.lowercased() == host + ":native" {
+                if InputMenuHost.matches(bundle), key.lowercased() == host + ":native" {
                     let inputs = items.filter { $0.bundleID.lowercased() == host && !$0.selectionKey.hasPrefix("session:") }
                     return inputs.count == 1 ? [inputs[0].selectionKey] : [key]
                 }
@@ -298,16 +297,9 @@ final class NativeMenuBarService: MenuBarService {
         }, names: configuration.names, visibility: configuration.visibility, ids: configuration.ids)
     }
 
-    /// System capacity/folding can omit these known items without ending their owner's lifetime.
-    private static func retainsDiscoveryAcrossEmptyReads(_ item: MenuBarItem) -> Bool {
-        !item.selectionKey.hasPrefix("session:")
-            && (item.systemIdentifier != nil || NativeMenuBarInventory.isSystemHost(item.bundleID)
-                || item.bundleID.lowercased() == "com.apple.weather.menu")
-    }
-
     /// AX may briefly stop answering while an existing icon updates. A confirmed hidden
     /// identity remains hidden; an unreadable new target still cannot authorize hiding.
-    private func retainsHiddenIdentity(_ item: MenuBarItem) -> Bool {
+    private func retainsHiddenIdentity(_ item: MenuBarItem, running: Set<String>) -> Bool {
         guard running.contains(item.bundleID) else { return false }
         if let kind = IndependentSystemItems.identify(item) { return systemItems.hidden.contains(kind) }
         if let system = item.systemIdentifier.flatMap(NativeMenuBarSystemItem.init(identifier:)) {
@@ -341,80 +333,34 @@ final class NativeMenuBarService: MenuBarService {
             return false
         }
         lastScan = now()
-        let previous = known
-        // Discovery is not a current visibility list: folding can omit system items from AX.
-        running = snapshot.runningBundleIdentifiers
-        // Owner-less entries use bundle-level discovery; native reads carry physical owners.
-        let refreshed = Set(snapshot.items.map(\.bundleID))
-            .union(snapshot.fullyReadBundleIdentifiers.subtracting(hidden))
-            .subtracting(snapshot.unreadableBundleIdentifiers)
-            .subtracting(snapshot.unregisteredBundleIdentifiers)
-        let nonemptyOwners = Set(snapshot.items.compactMap(\.ownerPID))
-        if snapshot.failureReason == nil {
-            let rediscovered = Set(snapshot.items.filter {
-                Self.retainsDiscoveryAcrossEmptyReads($0)
-                    && ($0.ownerPID.map { snapshot.fullyReadOwnerPIDs.contains($0) } ?? true)
-            }.map(\.selectionKey))
-            let inputMenuRediscovered = snapshot.items.contains {
-                $0.bundleID.lowercased() == "com.apple.textinputmenuagent"
-            }
-            let siriRediscovered = snapshot.items.contains {
-                SiriMenuBarItem.matches(owner: $0.bundleID, title: $0.title)
-            }
-            known = known.filter { _, item in
-                guard running.contains(item.bundleID),
-                      item.ownerPID.map({ snapshot.runningOwnerPIDs.contains($0) }) ?? true else { return false }
-                // Revoke stale single-menu capability when new input identities are ambiguous,
-                // and remove those stale identities when one canonical menu is read again.
-                if inputMenuRediscovered && item.bundleID.lowercased() == "com.apple.textinputmenuagent" { return false }
-                if siriRediscovered && SiriMenuBarItem.identifies(item) { return false }
-                let concealedSystem = item.systemIdentifier.flatMap(NativeMenuBarSystemItem.init(identifier:))
-                    .map { hiddenSystemItems.contains($0.rawValue) } ?? false
-                // One owner's nonempty result cannot retire a hidden sibling owner's cache.
-                let replaced = item.ownerPID.map {
-                    snapshot.fullyReadOwnerPIDs.contains($0)
-                        && (nonemptyOwners.contains($0) || !hidden.contains(item.bundleID))
-                } ?? refreshed.contains(item.bundleID)
-                // Replace the prior AX generation when a stable item reappears.
-                return !rediscovered.contains(item.selectionKey)
-                    && (!replaced || concealedSystem || Self.retainsDiscoveryAcrossEmptyReads(item))
-            }
+        if inventoryCache.reconcile(
+            snapshot,
+            hiddenBundles: hidden,
+            hiddenSystemItems: hiddenSystemItems,
+            availableControls: systemItems.available
+        ) {
+            feed.send(())
         }
-        // Keep the last owner collection when a partial traversal cannot match AX generations.
-        // A first partial read can seed discovery, but cannot accumulate later partial copies.
-        let retainedOwners = Set(known.values.compactMap(\.ownerPID))
-        for item in snapshot.items {
-            if let owner = item.ownerPID, retainedOwners.contains(owner),
-               !snapshot.fullyReadOwnerPIDs.contains(owner) { continue }
-            known[item.id] = item
-        }
-        // Switching rows moves and hides originals without changing the editor's icon list.
-        let independentAvailable = systemItems.available
-        let capabilityChanged = availableSystemItems != independentAvailable
-        if previous.count != known.count || capabilityChanged || known.contains(where: { id, item in
-            guard let old = previous[id] else { return true }
-            return old.title != item.title || old.bundleID != item.bundleID || old.selectionKey != item.selectionKey
-                || old.canMove != item.canMove || old.systemIdentifier != item.systemIdentifier
-        }) { inventoryGeneration += 1 }
-        availableSystemItems = independentAvailable
-        if previous != known || capabilityChanged { feed.send(()) }
         if lastDiagnostics != snapshot.diagnostics {
             lastDiagnostics = snapshot.diagnostics
             for diagnostic in lastDiagnostics { log.note("Native menu bar discovery: \(diagnostic)") }
             feed.send(())
         }
-        let next = Self.normalized(configuration, items: Array(known.values))
+        let running = snapshot.runningBundleIdentifiers
+        let items = inventoryCache.items
+        let next = Self.normalized(configuration, items: items)
         let selected = next.selectedKeys
         let shown = Set(next.rows[row])
         // Failures may recover automatically. An explicit Show all must remain paused.
-        let candidates = manuallySuspended ? [] : known.values.filter {
+        let candidates = manuallySuspended ? [] : items.filter {
             $0.canMove && selected.contains($0.selectionKey) && !shown.contains($0.selectionKey)
         }
         let confirmedExtras = Set(snapshot.items.filter { NativeMenuExtra.identify($0) != nil }.map(\.selectionKey))
         let concealed = candidates.filter {
             // Native menu-extra identity is independently verified; retain dev's unregistered-owner gate.
             !snapshot.unregisteredBundleIdentifiers.contains($0.bundleID)
-                && (!snapshot.unreadableBundleIdentifiers.contains($0.bundleID) || retainsHiddenIdentity($0)
+                && (!snapshot.unreadableBundleIdentifiers.contains($0.bundleID)
+                    || retainsHiddenIdentity($0, running: running)
                     || confirmedExtras.contains($0.selectionKey))
         }
         let hiding: Set<String> = notificationCenterReveal != nil ? [] : Set(concealed.filter {

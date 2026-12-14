@@ -184,6 +184,7 @@
     "help.appreciationEnd": "也欢迎给项目点一颗 Star，每一种参与都很有帮助。",
     "help.meetApp": "认识屉",
     "help.feedback": "反馈建议",
+    "help.qqGroup": "QQ 群",
     "help.searchPlaceholder": "搜索功能、快捷键…",
     "help.searchGuide": "搜索使用指南",
     "help.clearSearch": "清空搜索",
@@ -358,6 +359,15 @@
     ]
   },
   "changelog": [
+    {
+      "version": null,
+      "date": null,
+      "changes": [
+        "修复了新打开的应用偶尔会短暂显示已退出应用图标的问题。",
+        "切回「跟随系统」时，侧栏和页面内容会随窗口一起切换到系统当前的外观。",
+        "在中文版「致谢与帮助」中，点击「反馈建议」旁的「QQ 群」即可在浏览器中查看入群二维码。中文官网和中文 README 也提供了加群入口。"
+      ]
+    },
     {
       "version": "1.1.1",
       "date": "2026-12-13",

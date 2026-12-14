@@ -12,6 +12,7 @@
   <a href="https://q1ngsong.github.io/Cabinet/zh.html"><img src="https://img.shields.io/badge/Website-1c2030?style=flat" alt="网站" height="26"></a>
   <a href="https://github.com/Q1ngSong/Cabinet/releases" title="所有版本的全部 Release 附件累计下载次数"><img src="https://img.shields.io/github/downloads/Q1ngSong/Cabinet/total?style=flat&amp;label=%E4%B8%8B%E8%BD%BD%E9%87%8F&amp;color=4c8dff&amp;labelColor=1c2030" alt="发行附件下载量" height="26"></a>
   <a href="https://github.com/Q1ngSong/Cabinet/releases"><img src="https://img.shields.io/badge/All%20releases-1c2030?style=flat" alt="所有版本" height="26"></a>
+  <a href="#社区交流"><img src="https://img.shields.io/badge/QQ%20%E7%BE%A4-096be8?style=flat" alt="QQ 群" height="26"></a>
   <a href="#使用"><img src="https://img.shields.io/badge/Quick%20start-1c2030?style=flat" alt="快速上手" height="26"></a>
   <a href="#支持"><img src="https://img.shields.io/badge/Support-1c2030?style=flat" alt="支持屉" height="26"></a>
   <a href="../README.md" title="English README"><img src="https://img.shields.io/badge/English-7c3aed?style=flat" alt="English" height="26"></a>
@@ -116,17 +117,36 @@ sh scripts/build.sh
 
 使用自己的证书时，可在构建前设置 `CABINET_SIGNING_IDENTITY`。本地可选的 `Configuration/signing.json` 用于固定证书，已加入忽略列表；存在此配置时，构建会校验固定身份，不会静默退回临时签名。维护者的本机签名配置不随源码分发。
 
+## 从哪里读代码
+
+[CabinetApp](../Sources/CabinetApp.swift) 启动应用，[CabinetModel](../Sources/CabinetModel.swift) 连接行切换、设置和托盘。
+
+| 想改什么 | 从这里开始 |
+| --- | --- |
+| 扫描后显示哪些图标 | [项目发现](../Sources/MenuBar/Discovery/NativeMenuBarInventory.swift) 记录每个进程的读取结果，[清单缓存](../Sources/MenuBar/Discovery/MenuBarInventoryCache.swift) 决定读取不完整时保留哪些项目。同一应用可以有多个图标。 |
+| 切换行时的行为 | [行导航](../Sources/MenuBar/MenuBarRowNavigator.swift) 选择目标行，[NativeMenuBarService](../Sources/MenuBar/NativeMenuBarService.swift) 负责显隐和故障恢复。项目按 `selectionKey` 分配到行。 |
+| 设置和托盘 | [编辑器](../Sources/Settings/NativeMenuBarRowsSettingsModel.swift) 保存尚未应用的草稿。[托盘](../Sources/MenuBar/Tray/CabinetTray.swift) 通过 `CabinetModel.trayContent` 读取已应用的行。 |
+| 快捷键 | [CabinetShortcut](../Sources/Shortcuts/CabinetShortcut.swift) 定义按键匹配规则，[CabinetShortcuts](../Sources/Shortcuts/CabinetShortcuts.swift) 注册快捷键。 |
+
+在仓库根目录运行 `python3 scripts/localization.py` 和 `python3 scripts/contributors.py` 检查随应用分发的数据。只有本地存在 `Tests/CabinetTests` 目录时，Swift 才会启用测试目标。修改菜单栏行为时，请说明操作步骤、预期出现的图标和实际看到的图标。
+
 ## 关键接口参考
 
 [菜单栏核心功能与接口参考](MENUBAR_APIS.zh-CN.md) · [English](MENUBAR_APIS.md)：先介绍项目发现、权限、可见性控制与恢复，再说明行切换、托盘及快捷键所依赖的接口，供开发者学习和审核。
 
 ## 参与贡献
 
-想补充操作说明、改进翻译或修复问题？[贡献指南](CONTRIBUTING.zh-CN.md)介绍了如何检查改动，并向 `develop` 提交 PR。
+Fork 仓库时，请**取消勾选「Copy the main branch only」**，这样你的 Fork 就会包含 `develop`。按[贡献指南](CONTRIBUTING.zh-CN.md)从 `develop` 新建分支，再向 `Q1ngSong/Cabinet:develop` 提交 PR。
+
+不方便提交 PR？可以直接[提 Issue](https://github.com/Q1ngSong/Cabinet/issues/new/choose) 反馈问题或提出建议，无需 Fork。中英文都可以。
+
+## 社区交流
+
+想看看大家怎么整理菜单栏？[加入 Cabinet QQ 群](https://qm.qq.com/q/2685aEFmmM)，也可以在 QQ 中搜索群号 **1140285140**。
 
 ## 支持
 
-欢迎通过 [GitHub Issues](https://github.com/Q1ngSong/Cabinet/issues) 报告问题、提出建议。如需支持后续开发，可点击设置窗口左上角的应用图标，打开「支持」。
+如需支持后续开发，可点击设置窗口左上角的应用图标，打开「支持」。
 
 ## 许可
 

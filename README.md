@@ -119,17 +119,32 @@ The application is written to `dist/Cabinet.app`. Source checkouts use ad-hoc si
 
 To use your own certificate, set `CABINET_SIGNING_IDENTITY` when building. An optional, ignored `Configuration/signing.json` can pin a local certificate; when present, the build checks that identity and never silently falls back. The maintainer’s local signing configuration is not distributed.
 
+## Find your way around the code
+
+[CabinetApp](Sources/CabinetApp.swift) starts the app. [CabinetModel](Sources/CabinetModel.swift) connects row navigation, settings, and the tray.
+
+| If you want to change… | Start here |
+| --- | --- |
+| Which icons appear after a scan | [Discovery](Sources/MenuBar/Discovery/NativeMenuBarInventory.swift) records what each process returned. The [inventory cache](Sources/MenuBar/Discovery/MenuBarInventoryCache.swift) decides what survives an incomplete scan. One app can own several icons. |
+| What happens when you switch rows | The [navigator](Sources/MenuBar/MenuBarRowNavigator.swift) selects a row. [NativeMenuBarService](Sources/MenuBar/NativeMenuBarService.swift) applies visibility and handles recovery. Row membership uses `selectionKey`. |
+| Settings or the tray | The [editor](Sources/Settings/NativeMenuBarRowsSettingsModel.swift) holds unsaved changes. The [tray](Sources/MenuBar/Tray/CabinetTray.swift) reads `CabinetModel.trayContent` to show applied rows. |
+| Shortcuts | [CabinetShortcut](Sources/Shortcuts/CabinetShortcut.swift) defines key matching. [CabinetShortcuts](Sources/Shortcuts/CabinetShortcuts.swift) registers bindings. |
+
+Run `python3 scripts/localization.py` and `python3 scripts/contributors.py` from the repository root to check bundled data. The Swift test target is enabled only when `Tests/CabinetTests` exists locally. For a menu bar change, include the steps you tried, the expected icons, and the icons you actually saw.
+
 ## Key API references
 
 [Menu-bar feature and API reference](docs/MENUBAR_APIS.md) — core discovery, permission, visibility and recovery APIs, followed by the interfaces behind row switching, tray controls, and shortcuts.
 
 ## Contributing
 
-Want to improve a guide, translate a label or fix a bug? The [contribution guide](CONTRIBUTING.md) explains how to check your change and open a pull request against `develop`.
+When you fork Cabinet, **uncheck “Copy the main branch only”** to include `develop`. Follow the [contribution guide](CONTRIBUTING.md) to create a branch from `develop` and open a pull request against `Q1ngSong/Cabinet:develop`.
+
+You can also [open an issue](https://github.com/Q1ngSong/Cabinet/issues/new/choose) in English or Chinese to report a bug or suggest an improvement. No fork or pull request is required.
 
 ## Support
 
-Report bugs and suggest improvements through [GitHub Issues](https://github.com/Q1ngSong/Cabinet/issues). To support development, click the app icon in the top-left corner of Settings and open **Support**.
+To support development, click the app icon in the top-left corner of Settings and open **Support**.
 
 ## License and attribution
 

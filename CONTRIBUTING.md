@@ -2,7 +2,7 @@
 
 [简体中文](docs/CONTRIBUTING.zh-CN.md) · [README](README.md)
 
-For a first contribution, clarify an instruction, improve a translation or share the steps to reproduce a bug. You can discuss changes in English or Chinese. For a new feature, describe the task you want to make easier in [Issues](https://github.com/Q1ngSong/Cabinet/issues) before you start coding.
+For a first contribution, clarify an instruction, improve a translation or share the steps to reproduce a bug. You can [open an issue](https://github.com/Q1ngSong/Cabinet/issues/new/choose) in English or Chinese without a fork or pull request. For a new feature, describe the task you want to make easier in [Issues](https://github.com/Q1ngSong/Cabinet/issues) before you start coding.
 
 ## Choose one topic
 
@@ -10,9 +10,10 @@ For a first contribution, clarify an instruction, improve a translation or share
 
 ## Open a pull request
 
-1. Fork Cabinet. Create a branch in your fork from the upstream `develop` branch. Choose a descriptive name such as `shortcut-guide`.
-2. Make the change and [check it](#check-your-change). Write commit messages in English. You can add commits to the same branch as you address feedback.
-3. Push your branch to your fork. Set the PR base to **`Q1ngSong/Cabinet:develop`** and the source to your branch. Maintainers select reviewed changes from `develop` for stable releases on `main`.
+1. When you [fork Cabinet](https://github.com/Q1ngSong/Cabinet/fork), **uncheck “Copy the main branch only”** so your fork includes `develop`.
+2. In your fork, create a branch such as `shortcut-guide` from `develop`. If your fork only has `main`, go to **Branches → New branch** and choose `Q1ngSong/Cabinet` and `develop` under **Source**.
+3. Make the change and [check it](#check-your-change). Write commit messages in English. You can add commits to the same branch as you address feedback.
+4. Push your branch to your fork. Set the PR base to **`Q1ngSong/Cabinet:develop`** and the source to your branch. Maintainers select reviewed changes from `develop` for stable releases on `main`.
 
 Use one type in the English PR title, for example `docs: explain how to change a shortcut`. Choose the type that best describes the outcome. Branch names need no type prefix.
 

@@ -209,7 +209,7 @@ final class CabinetShortcuts {
 
         // Existing bindings take precedence over newly supported keypad equivalents.
         for (action, shortcut) in installed {
-            guard let alias = shortcut.keyCodes.dropFirst().first else { continue }
+            guard let alias = shortcut.digitAlias else { continue }
             guard !installed.values.contains(where: { $0.keyCode == alias && $0.modifiers == shortcut.modifiers }),
                   let (id, ref) = register(alias, modifiers: shortcut.modifiers) else {
                 errorKeys[action] = "shortcuts.digitAliasUnavailable"
