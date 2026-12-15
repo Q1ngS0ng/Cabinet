@@ -58,7 +58,7 @@ def metadata():
     return info, version, "\n".join(notes)
 
 
-def write_appcast(output, dmg, info, notes):
+def write_appcast(output, dmg, info, notes, *, critical=False):
     """Generate and verify the signed feed for the same DMG used for first installs."""
     tools = ROOT / ".build/artifacts/sparkle/Sparkle/bin"
     key_file = os.environ.get("SPARKLE_PRIVATE_KEY_FILE")
@@ -66,11 +66,12 @@ def write_appcast(output, dmg, info, notes):
     if key_file and not Path(key_file).is_file():
         raise ValueError("SPARKLE_PRIVATE_KEY_FILE does not exist")
     version = info["CFBundleVersion"]
+    critical_args = ["--critical-update-version", version] if critical else []
     prefix = f"{REPOSITORY}/releases/download/v{version}/"
     release_notes = dmg.with_suffix(".md")
     release_notes.write_text(notes)
     try:
-        run(str(tools / "generate_appcast"), *key, "--download-url-prefix", prefix,
+        run(str(tools / "generate_appcast"), *key, *critical_args, "--download-url-prefix", prefix,
             "--link", REPOSITORY, "--maximum-deltas", "0", "--embed-release-notes", str(output))
     finally:
         release_notes.unlink()
@@ -79,6 +80,10 @@ def write_appcast(output, dmg, info, notes):
     items = ET.parse(feed).findall("./channel/item")
     if len(items) != 1 or items[0].findtext("s:version", namespaces=namespace) != version:
         raise ValueError("Update feed version differs from the packaged app")
+    marker = items[0].find("s:criticalUpdate", namespace)
+    marked_version = None if marker is None else marker.get("{" + namespace["s"] + "}version", "")
+    if marked_version != (version if critical else None):
+        raise ValueError("Update feed critical marker differs from the requested release")
     enclosure = items[0].find("enclosure")
     if (enclosure is None or enclosure.get("url") != prefix + dmg.name
             or enclosure.get("length") != str(dmg.stat().st_size)):
@@ -96,6 +101,9 @@ def main():
     parser.add_argument("--check", action="store_true", help="check versions and notes without building")
     args = parser.parse_args()
     info, version, notes = metadata()
+    # Match one release exactly so a stale CI setting cannot mark subsequent releases.
+    critical = os.environ.get("CABINET_CRITICAL_RELEASE") == version
+    print(f"Sparkle update for {version} is {'critical' if critical else 'regular'}")
     if args.check:
         print(f"Cabinet {version}: App, bundle and bilingual changelog agree")
         return
@@ -144,7 +152,7 @@ def main():
                     raise ValueError("Mounted DMG differs from the verified App")
         finally:
             run("hdiutil", "detach", str(mount))
-    feed = write_appcast(output, dmg, info, notes)
+    feed = write_appcast(output, dmg, info, notes, critical=critical)
     (output / "SHA256SUMS").write_text("".join(
         f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.name}\n" for file in (dmg, feed)))
     (output / "release-notes.md").write_text(notes)

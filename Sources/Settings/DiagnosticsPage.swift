@@ -2,63 +2,45 @@ import AppKit
 import SwiftUI
 
 struct DiagnosticsPage: View {
-    @Bindable var model: CabinetModel
-    @ViewState private var copied = false
+    let model: CabinetModel
+    private enum CopyState { case hidden, ready, copied }
+    @ViewState private var copyState: CopyState = .hidden
     @Environment(\.settingsCompactLayout) private var compact
 
     var body: some View {
         Form {
+            Section {
+                brandHeader
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+            UpdateSettingsSection(updates: model.updates)
             Section(L10n.text("diagnostics.result")) {
-                SettingsPreview(L10n.text("diagnostics.checkStatus"), maxWidth: 560, height: 208,
-                                isActive: model.windowVisible && model.page == .diagnostics) {
-                    VStack(spacing: 10) {
-                        Image(nsImage: AppIdentity.brandImage).resizable().frame(width: 48, height: 48)
-                            .frame(width: 68, height: 68)
-                            .settingsPreviewSurface(cornerRadius: 18)
-                        VStack(spacing: 6) {
-                            Text(AppIdentity.brandName).fontWeight(.medium)
-                            Text("v\(CabinetApp.version)")
-                                .font(SettingsTypography.caption).foregroundStyle(.secondary)
-                            Label(checkStatus, systemImage: checking ? "clock" : ready && !hasDetails ? "checkmark.circle.fill" : "exclamationmark.circle")
-                                .font(SettingsTypography.caption)
-                                .foregroundStyle(checking ? Color.secondary : ready && !hasDetails ? .green : .orange)
-                            if let date = model.diagnosticsCheckedAt {
-                                Text(L10n.text("diagnostics.lastChecked", date.formatted(.dateTime.hour().minute().locale(L10n.locale))))
-                                    .font(SettingsTypography.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .multilineTextAlignment(.center)
-                    .padding(16).frame(maxWidth: 310)
-                    .settingsPreviewSurface(cornerRadius: 22)
-                    .padding(.horizontal, 16)
-                }
+                diagnosticSummary
                 if !checking, let issue = model.diagnosticsIssue {
                     Text(issue).font(SettingsTypography.caption).foregroundStyle(.orange).textSelection(.enabled)
                 }
-                HStack {
-                    Button(model.checkingDiagnostics || model.updates.checkStatus == .checking
-                           ? L10n.text("diagnostics.checking") : L10n.text("diagnostics.checkAgain")) {
-                        Task { await model.checkDiagnostics() }
-                        model.updates.checkForUpdates()
-                    }.disabled(model.checkingDiagnostics || model.updates.isConfigured && !model.updates.canCheckForUpdates)
-                    Button(copied ? L10n.text("diagnostics.copied") : L10n.text("diagnostics.copy")) {
-                        copied = model.copyDiagnostics()
-                    }.disabled(model.checkingDiagnostics || model.diagnosticsCheckedAt == nil)
+                LabeledContent(L10n.text("diagnostics.discoveredItems"), value: "\(model.editor.discoveredItemCount)")
+                LabeledContent(L10n.text("diagnostics.currentRow"), value: "\(model.service.currentRow + 1) / \(model.service.rowConfiguration.rows.count)")
+                LabeledContent(L10n.text("diagnostics.hiding"), value: visibilityStatus)
+                if !model.diagnosticsDetails.isEmpty {
+                    DisclosureGroup(L10n.text("diagnostics.details")) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            if model.diagnosticServiceStatus == .partial {
+                                Text(L10n.text("diagnostics.partialHint")).foregroundStyle(.secondary)
+                            }
+                            ForEach(model.diagnosticsDetails, id: \.self) { detail in
+                                Text(detail).textSelection(.enabled)
+                            }
+                        }.font(SettingsTypography.caption).padding(.vertical, 4)
+                    }
                 }
             }
-            UpdateSettingsSection(updates: model.updates)
             Section {
-                (compact ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 16))) {
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: model.accessibilityGranted ? "checkmark.circle.fill" : "exclamationmark.circle")
-                            .foregroundStyle(model.accessibilityGranted ? .green : .orange).frame(width: 18).padding(.top, 3)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(L10n.text("diagnostics.accessibility")).font(SettingsTypography.body)
-                            Text(L10n.text("diagnostics.accessDescription"))
-                                .font(SettingsTypography.caption).foregroundStyle(.secondary)
-                        }.padding(.vertical, 2)
-                    }.frame(maxWidth: .infinity, alignment: .leading)
+                summaryLayout {
+                    statusLabel(L10n.text("diagnostics.accessibility"), healthy: model.accessibilityGranted) {
+                        Text(L10n.text("diagnostics.accessDescription"))
+                    }
                     if !model.accessibilityGranted {
                         Button(L10n.text("diagnostics.openSettings"), action: model.requestAccess).fixedSize()
                     }
@@ -81,49 +63,101 @@ struct DiagnosticsPage: View {
             } footer: {
                 Text(L10n.text("diagnostics.recheckHint"))
             }
-            Section(L10n.text("diagnostics.serviceStatus")) {
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: ready ? "checkmark.circle.fill" : "exclamationmark.circle")
-                        .foregroundStyle(ready ? .green : .orange).frame(width: 18).padding(.top, 3)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(L10n.text("diagnostics.menuBarService")).font(SettingsTypography.body)
-                        Text(model.diagnosticServiceStatus).font(SettingsTypography.caption).foregroundStyle(.secondary)
-                    }.padding(.vertical, 2)
-                }.accessibilityElement(children: .combine)
-                LabeledContent(L10n.text("diagnostics.discoveredItems"), value: "\(model.editor.discoveredItemCount)")
-                LabeledContent(L10n.text("diagnostics.currentRow"), value: "\(model.service.currentRow + 1) / \(model.service.rowConfiguration.rows.count)")
-                LabeledContent(L10n.text("diagnostics.hiding"), value: visibilityStatus)
-                if hasDetails {
-                    DisclosureGroup(L10n.text("diagnostics.details")) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            if ready {
-                                Text(L10n.text("diagnostics.partialHint")).foregroundStyle(.secondary)
-                            }
-                            ForEach(model.diagnosticsDetails, id: \.self) { detail in
-                                Text(detail).textSelection(.enabled)
-                            }
-                        }.font(SettingsTypography.caption).padding(.vertical, 4)
-                    }
-                }
-            }
             Section {
                 LabeledContent(L10n.text("diagnostics.version"), value: "\(AppIdentity.displayName) \(CabinetApp.version)")
                 LabeledContent("macOS", value: ProcessInfo.processInfo.operatingSystemVersionString)
             }
         }
         .settingsFormStyle()
-        .task(id: model.page == .diagnostics) { if model.page == .diagnostics { await model.checkDiagnostics() } }
-        .onChange(of: model.diagnosticsCheckedAt) { copied = false }
+        .task(id: isActive) {
+            copyState = .hidden
+            if isActive { await model.checkDiagnostics() }
+        }
+        .onChange(of: model.diagnosticsCheckedAt) {
+            if copyState == .copied { copyState = .ready }
+        }
     }
 
+    private var brandHeader: some View {
+        SettingsPreview(height: 208, isActive: isActive) {
+            VStack(spacing: 12) {
+                Image(nsImage: AppIdentity.brandImage).resizable().frame(width: 64, height: 64)
+                    .frame(width: 88, height: 88)
+                    .settingsPreviewSurface(cornerRadius: 23)
+                VStack(spacing: 6) {
+                    Text(AppIdentity.brandName).font(.title3.weight(.semibold))
+                    Text("v\(CabinetApp.version)").font(SettingsTypography.body).foregroundStyle(.secondary)
+                    versionBadge
+                }
+            }
+            .padding(.vertical, 10)
+            .frame(maxWidth: 310, minHeight: 184)
+            .background { Color.clear.settingsPreviewSurface(cornerRadius: 22) }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    @ViewBuilder private var versionBadge: some View {
+        if model.updates.startupProblem == nil {
+            if model.updates.checkStatus == .current {
+                badge(L10n.text("updates.badge.current"), "checkmark.circle", Color(red: 0, green: 0.34, blue: 0.17))
+            } else if model.updates.availableVersion != nil {
+                badge(L10n.text("updates.badge.available"), "exclamationmark.circle", .black)
+            }
+        }
+    }
+
+    private func badge(_ text: String, _ symbol: String, _ color: Color) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: symbol).accessibilityHidden(true)
+            Text(text)
+        }
+        .font(SettingsTypography.body.weight(.medium))
+        .foregroundStyle(color)
+    }
+
+    private var isActive: Bool { model.windowVisible && model.page == .diagnostics }
     private var checking: Bool { model.checkingDiagnostics || model.diagnosticsCheckedAt == nil }
-    private var ready: Bool { model.accessibilityGranted && model.editor.available && model.diagnosticsIssue == nil }
-    private var hasDetails: Bool { !model.diagnosticsDetails.isEmpty }
-    private var checkStatus: String {
-        if checking { return L10n.text("diagnostics.checking") }
-        if !model.accessibilityGranted { return L10n.text("diagnostics.waiting") }
-        if ready && hasDetails { return L10n.text("diagnostics.partial") }
-        return ready ? L10n.text("diagnostics.ready") : L10n.text("diagnostics.attention")
+    private var summaryLayout: AnyLayout {
+        compact ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 16))
+    }
+
+    private func statusLabel(_ title: String, healthy: Bool, checking: Bool = false,
+                             @ViewBuilder details: () -> some View) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: checking ? "clock" : healthy ? "checkmark.circle.fill" : "exclamationmark.circle")
+                .foregroundStyle(checking ? Color.secondary : healthy ? .green : .orange)
+                .frame(width: 18).padding(.top, 3)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(SettingsTypography.body)
+                Group { details() }.font(SettingsTypography.caption).foregroundStyle(.secondary)
+            }.padding(.vertical, 2)
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var diagnosticSummary: some View {
+        let status = model.diagnosticServiceStatus
+        return summaryLayout {
+            statusLabel(L10n.text("diagnostics.menuBarService"), healthy: status == .available, checking: checking) {
+                Text(checking ? L10n.text("diagnostics.checking") : status.message)
+                if !checking, let date = model.diagnosticsCheckedAt {
+                    Text(L10n.text("diagnostics.lastChecked", date.formatted(.dateTime.hour().minute().locale(L10n.locale))))
+                }
+            }.accessibilityElement(children: .combine)
+            HStack {
+                Button(L10n.text("diagnostics.run")) {
+                    copyState = .hidden
+                    Task {
+                        if await model.checkDiagnostics(), isActive { copyState = .ready }
+                    }
+                }
+                if copyState != .hidden {
+                    Button(L10n.text(copyState == .copied ? "diagnostics.copied" : "diagnostics.copy")) {
+                        copyState = model.copyDiagnostics() ? .copied : .ready
+                    }
+                }
+            }.disabled(model.checkingDiagnostics)
+        }
     }
 
     private var visibilityStatus: String {

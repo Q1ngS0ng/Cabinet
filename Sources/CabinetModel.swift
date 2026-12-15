@@ -123,17 +123,19 @@ final class CabinetModel {
         refreshPermission()
     }
 
-    func checkDiagnostics() async {
-        guard !checkingDiagnostics, !Task.isCancelled else { return }
+    @discardableResult
+    func checkDiagnostics() async -> Bool {
+        guard !checkingDiagnostics, !Task.isCancelled else { return false }
         let startedInWindow = windowVisible
         checkingDiagnostics = true
         defer { checkingDiagnostics = false }
         accessibilityGranted = AXIsProcessTrusted()
         launchAtLogin = SMAppService.mainApp.status == .enabled
         if !editor.loading && !editor.applying { await service.waitForPendingInventory() }
-        guard await editor.refreshForDiagnostics(), !startedInWindow || windowVisible else { return }
+        guard await editor.refreshForDiagnostics(), !Task.isCancelled, !startedInWindow || windowVisible else { return false }
         diagnosticsCheckedAt = Date()
         log.note("Accessibility=\(accessibilityGranted), serviceAvailable=\(editor.available), items=\(editor.discoveredItemCount), issue=\(diagnosticsIssue ?? "none")")
+        return true
     }
 
     struct TrayContent {
@@ -163,12 +165,17 @@ final class CabinetModel {
     }
     var diagnosticsDetails: [String] { editor.diagnosticDetails }
 
-    var diagnosticServiceStatus: String {
-        if !accessibilityGranted { return L10n.text("diagnostics.waiting") }
-        if !editor.available { return L10n.text("diagnostics.unavailable") }
-        if editor.unavailableReason != nil { return L10n.text("diagnostics.attention") }
-        if !diagnosticsDetails.isEmpty { return L10n.text("diagnostics.partial") }
-        return L10n.text("diagnostics.available")
+    enum DiagnosticServiceStatus: String {
+        case waiting, unavailable, attention, partial, available
+
+        var message: String { L10n.text("diagnostics." + rawValue) }
+    }
+
+    var diagnosticServiceStatus: DiagnosticServiceStatus {
+        if !accessibilityGranted { return .waiting }
+        if !editor.available { return .unavailable }
+        if editor.unavailableReason != nil { return .attention }
+        return diagnosticsDetails.isEmpty ? .available : .partial
     }
 
     func copyDiagnostics() -> Bool {
@@ -177,7 +184,7 @@ final class CabinetModel {
         macOS: \(ProcessInfo.processInfo.operatingSystemVersionString)
         App: \(Bundle.main.bundleURL.path)
         Accessibility: \(accessibilityGranted ? "granted" : "missing")
-        Menu bar service: \(diagnosticServiceStatus)
+        Menu bar service: \(diagnosticServiceStatus.message)
         Visibility suspended: \(editor.visibilityIsSuspended)
         Discovered items: \(editor.discoveredItemCount)
         Current row: \(service.currentRow + 1) / \(service.rowConfiguration.rows.count)

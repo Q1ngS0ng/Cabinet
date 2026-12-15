@@ -3,18 +3,18 @@ import Combine
 import Observation
 import Sparkle
 
-/// Sparkle owns downloading, signature verification, preferences and installation.
+/// Sparkle owns scheduling, downloading, signature verification and installation.
 @MainActor @Observable
 final class AppUpdates: NSObject, SPUUpdaterDelegate, @preconcurrency SPUStandardUserDriverDelegate {
     private(set) var isConfigured = false
     private(set) var canCheckForUpdates = false
     private(set) var automaticallyChecksForUpdates = false
     private(set) var automaticallyDownloadsUpdates = false
+    private(set) var checkInterval: AppUpdateInterval = .sixHours
     private(set) var lastUpdateCheckDate: Date?
     private(set) var checkStatus: AppUpdateStatus = .idle
-    private(set) var availableVersion: String?
     private(set) var startupProblem: String?
-    @ObservationIgnored private var controller: SPUStandardUpdaterController?
+    @ObservationIgnored private var updater: SPUUpdater?
     @ObservationIgnored private var observations: Set<AnyCancellable> = []
     @ObservationIgnored private let beforeRelaunch: @MainActor () async -> Void
 
@@ -24,29 +24,26 @@ final class AppUpdates: NSObject, SPUUpdaterDelegate, @preconcurrency SPUStandar
     }
 
     func start() {
-        guard controller == nil else { return }
+        guard updater == nil else { return }
         guard Self.isConfigurationValid(Bundle.main.infoDictionary ?? [:]) else {
             startupProblem = L10n.text("updates.notConfigured")
             return
         }
         isConfigured = true
-        let controller = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: self, userDriverDelegate: self)
-        self.controller = controller
-        let updater = controller.updater
+        let driver = CabinetUpdateDriver(hostBundle: .main, delegate: self)
+        let updater = SPUUpdater(hostBundle: .main, applicationBundle: .main, userDriver: driver, delegate: self)
+        self.updater = updater
         updater.publisher(for: \.canCheckForUpdates)
             .sink { [weak self] value in self?.canCheckForUpdates = value }.store(in: &observations)
         updater.publisher(for: \.automaticallyChecksForUpdates)
             .sink { [weak self] value in self?.automaticallyChecksForUpdates = value }.store(in: &observations)
         updater.publisher(for: \.automaticallyDownloadsUpdates)
             .sink { [weak self] value in self?.automaticallyDownloadsUpdates = value }.store(in: &observations)
+        updater.publisher(for: \.updateCheckInterval)
+            .sink { [weak self] value in self?.checkInterval = AppUpdateInterval(rawValue: value) ?? .sixHours }
+            .store(in: &observations)
         updater.publisher(for: \.lastUpdateCheckDate)
             .sink { [weak self] value in self?.lastUpdateCheckDate = value }.store(in: &observations)
-        updater.publisher(for: \.sessionInProgress)
-            .sink { [weak self] active in
-                guard let self else { return }
-                if active { self.checkStatus = .checking }
-                else if self.checkStatus == .checking { self.checkStatus = .idle }
-            }.store(in: &observations)
         do { try updater.start() }
         catch { startupProblem = L10n.text("updates.unavailable", error.localizedDescription) }
     }
@@ -59,31 +56,44 @@ final class AppUpdates: NSObject, SPUUpdaterDelegate, @preconcurrency SPUStandar
         return true
     }
 
+    var availableVersion: String? {
+        switch checkStatus {
+        case .available(let version), .downloaded(let version): version
+        default: nil
+        }
+    }
+
     var updateMode: AppUpdateMode {
         AppUpdateMode(checks: automaticallyChecksForUpdates, downloads: automaticallyDownloadsUpdates)
     }
 
     func setUpdateMode(_ mode: AppUpdateMode) {
-        guard let updater = controller?.updater, startupProblem == nil else { return }
+        guard let updater, startupProblem == nil else { return }
         mode.apply(to: updater)
+    }
+
+    func setCheckInterval(_ interval: AppUpdateInterval) {
+        guard let updater, startupProblem == nil else { return }
+        updater.updateCheckInterval = interval.rawValue
     }
 
     func checkForUpdates() {
         guard canCheckForUpdates else { return }
-        controller?.checkForUpdates(nil)
+        updater?.checkForUpdates()
+    }
+
+    // Sparkle also sets sessionInProgress while scheduling its next check.
+    // Only a real check should replace the last confirmed result.
+    func updater(_ updater: SPUUpdater, mayPerform updateCheck: SPUUpdateCheck) throws {
+        checkStatus = .checking
     }
 
     func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
-        availableVersion = item.displayVersionString
         checkStatus = .available(item.displayVersionString)
     }
 
     func updater(_ updater: SPUUpdater, didDownloadUpdate item: SUAppcastItem) {
         checkStatus = .downloaded(item.displayVersionString)
-    }
-
-    func updater(_ updater: SPUUpdater, didAbortWithError error: Error) {
-        if let result = AppUpdateStatus.result(for: error) { checkStatus = result }
     }
 
     func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: Error?) {
@@ -93,13 +103,21 @@ final class AppUpdates: NSObject, SPUUpdaterDelegate, @preconcurrency SPUStandar
 
     var supportsGentleScheduledUpdateReminders: Bool { true }
 
-    func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool {
-        // Background checks stay in the menu/settings instead of interrupting another app.
-        availableVersion = update.displayVersionString
-        return immediateFocus
+    func standardUserDriverWillShowReleaseNotesText(_ notes: NSAttributedString, forUpdate update: SUAppcastItem,
+                                                   withBundleDisplayVersion: String, bundleVersion: String) -> NSAttributedString? {
+        guard update.isCriticalUpdate else { return nil }
+        let result = NSMutableAttributedString(
+            string: L10n.text("updates.criticalRecommendation") + "\n",
+            attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.systemFontSize), .foregroundColor: NSColor.labelColor]
+        )
+        result.append(notes)
+        return result
     }
 
-    func standardUserDriverWillFinishUpdateSession() { availableVersion = nil }
+    func updater(_ updater: SPUUpdater, userDidMake choice: SPUUserUpdateChoice,
+                 forUpdate item: SUAppcastItem, state: SPUUserUpdateState) {
+        if choice == .skip { checkStatus = .idle }
+    }
 
     func updater(_ updater: SPUUpdater, shouldPostponeRelaunchForUpdate item: SUAppcastItem, untilInvokingBlock install: @escaping () -> Void) -> Bool {
         Task {
@@ -107,6 +125,31 @@ final class AppUpdates: NSObject, SPUUpdaterDelegate, @preconcurrency SPUStandar
             install()
         }
         return true
+    }
+}
+
+/// Only a scheduled, noncritical offer belongs exclusively in Settings.
+@MainActor final class CabinetUpdateDriver: SPUStandardUserDriver {
+    override func showUpdateFound(with item: SUAppcastItem, state: SPUUserUpdateState,
+                                  reply: @escaping (SPUUserUpdateChoice) -> Void) {
+        if state.userInitiated || item.isCriticalUpdate {
+            super.showUpdateFound(with: item, state: state, reply: reply)
+        } else {
+            // Finish this check without skipping the release or blocking the next scheduled check.
+            reply(.dismiss)
+        }
+    }
+}
+
+enum AppUpdateInterval: TimeInterval, CaseIterable, Identifiable {
+    case sixHours = 21600, daily = 86400, weekly = 604800
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .sixHours: L10n.text("updates.interval.sixHours")
+        case .daily: L10n.text("updates.interval.daily")
+        case .weekly: L10n.text("updates.interval.weekly")
+        }
     }
 }
 
@@ -119,13 +162,6 @@ enum AppUpdateMode: String, CaseIterable, Identifiable {
         case .manual: L10n.text("updates.manual")
         case .notify: L10n.text("updates.notify")
         case .automatic: L10n.text("updates.automatic")
-        }
-    }
-    var detail: String {
-        switch self {
-        case .manual: L10n.text("updates.manual.detail")
-        case .notify: L10n.text("updates.notify.detail")
-        case .automatic: L10n.text("updates.automatic.detail")
         }
     }
 
