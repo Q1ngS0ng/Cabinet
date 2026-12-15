@@ -116,7 +116,12 @@ final class AppUpdates: NSObject, SPUUpdaterDelegate, @preconcurrency SPUStandar
 
     func updater(_ updater: SPUUpdater, userDidMake choice: SPUUserUpdateChoice,
                  forUpdate item: SUAppcastItem, state: SPUUserUpdateState) {
-        if choice == .skip { checkStatus = .idle }
+        if choice == .skip {
+            checkStatus = .idle
+        } else if state.stage == .downloaded || state.stage == .installing {
+            // Resuming an update doesn't repeat the download callback.
+            checkStatus = .downloaded(item.displayVersionString)
+        }
     }
 
     func updater(_ updater: SPUUpdater, shouldPostponeRelaunchForUpdate item: SUAppcastItem, untilInvokingBlock install: @escaping () -> Void) -> Bool {
@@ -207,7 +212,10 @@ enum AppUpdateStatus: Equatable {
         switch error.code {
         case Int(SUError.noUpdateError.rawValue):
             let reason = (error.userInfo[SPUNoUpdateFoundReasonKey] as? NSNumber)?.int32Value
-            if reason == SPUNoUpdateFoundReason.onLatestVersion.rawValue { return .current }
+            if reason == SPUNoUpdateFoundReason.onLatestVersion.rawValue {
+                // Sparkle also reports this reason when every candidate was filtered out.
+                return error.userInfo[SPULatestAppcastItemFoundKey] is SUAppcastItem ? .current : .idle
+            }
             if reason == SPUNoUpdateFoundReason.onNewerThanLatestVersion.rawValue {
                 return .noCompatibleUpdate(L10n.text("updates.newer"))
             }

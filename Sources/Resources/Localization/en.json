@@ -385,7 +385,8 @@
       "changes": [
         "Choose automatic checks every six hours, daily or weekly. Regular updates appear in Settings. Critical updates open a prompt with the publisher’s recommendation in bold at the top of the release notes.",
         "Under the version number, green text means Cabinet is up to date and black text means an update is available. Check for updates and run diagnostics separately, then copy the report under Diagnostic information.",
-        "In Beta Testing, you can now turn off all menu bar count alerts at once without losing your app selections or display duration."
+        "In Beta Testing, you can now turn off all menu bar count alerts at once without losing your app selections or display duration.",
+        "Cabinet no longer reports that you’re up to date after you skip a release. Downloaded updates keep their status when you check again."
       ]
     },
     {
