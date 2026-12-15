@@ -11,6 +11,9 @@ struct BadgeRevealSelection {
         func includes(_ id: String) -> Bool { self == .all || Self.verified.contains(id) }
     }
 
+    var isEnabled = false
+    var monitoredApps: Set<String> { isEnabled ? enabled : [] }
+
     var scope: Scope {
         didSet { enabled = enabled.filter(scope.includes) }
     }
@@ -33,11 +36,14 @@ struct BadgeRevealSelection {
         let scope = Scope(rawValue: defaults.string(forKey: "badgeRevealScopeBeta") ?? "") ?? .stable
         let saved = Set(defaults.stringArray(forKey: "badgeRevealAppsBeta") ?? [])
         self.init(scope: scope, enabled: saved)
+        // Before the master switch, selecting any eligible app enabled monitoring.
+        isEnabled = defaults.object(forKey: "badgeRevealEnabledBeta") as? Bool ?? !enabled.isEmpty
         // Older builds saved only app IDs. Discard out-of-scope choices before the first scan.
         if enabled != saved { save(to: defaults) }
     }
 
     func save(to defaults: UserDefaults) {
+        defaults.set(isEnabled, forKey: "badgeRevealEnabledBeta")
         defaults.set(enabled.sorted(), forKey: "badgeRevealAppsBeta")
         defaults.set(scope.rawValue, forKey: "badgeRevealScopeBeta")
     }
