@@ -278,7 +278,7 @@
     "diagnostics.partial": "可用，部分项目读取异常",
     "diagnostics.details": "读取详情",
     "diagnostics.partialHint": "部分进程暂时无法完整读取或确认身份，其他项目仍按行显示。读取恢复后，这里的信息会自动更新。",
-    "settings.notificationCenterLinkBeta": "通知中心联动（Beta）",
+    "settings.notificationCenterLinkBeta": "通知中心联动",
     "settings.notificationCenterLinkBetaHint": "点击日期打开或关闭通知中心。图标可能短暂出现，操作完成后立即恢复当前行。这是一项临时兼容功能。",
     "settings.badgeRevealTitle": "有数字提醒时临时常驻",
     "settings.badgeScope": "应用范围",

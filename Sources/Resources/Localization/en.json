@@ -278,7 +278,7 @@
     "diagnostics.partial": "Available with discovery warnings",
     "diagnostics.details": "Discovery details",
     "diagnostics.partialHint": "Some processes could not be fully read or identified. Other items continue to follow their rows. Details update automatically as discovery recovers.",
-    "settings.notificationCenterLinkBeta": "Notification Center link (Beta)",
+    "settings.notificationCenterLinkBeta": "Notification Center link",
     "settings.notificationCenterLinkBetaHint": "Click the date to open or close Notification Center. Icons may appear briefly, then the selected row is restored as soon as the operation completes. This is a temporary compatibility feature.",
     "settings.badgeRevealTitle": "Keep icons visible with a menu bar count",
     "settings.badgeScope": "Apps",
