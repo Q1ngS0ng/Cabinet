@@ -359,6 +359,12 @@ enum NativeMenuBarInventory {
         return readInputMenuRenderer(owner, rendererPIDs: rendererPIDs)
     }
 
+    nonisolated static func itemTitle(fallback: String, read: (String) -> String?) -> String {
+        if let description = read(kAXDescriptionAttribute), !description.isEmpty { return description }
+        if let title = read(kAXTitleAttribute), !title.isEmpty { return title }
+        return fallback
+    }
+
     /// Only menu-height renderer windows may supply the input menu's missing owner tree.
     nonisolated static func isMenuBarRendererWindow(_ frame: CGRect) -> Bool {
         !frame.isNull && !frame.isInfinite && frame.origin.x.isFinite && frame.origin.y.isFinite
@@ -444,8 +450,9 @@ enum NativeMenuBarInventory {
                         case .success(let value): frame = value
                         }
                         let identifier = AXRead.string(AXRead.attribute(node, kAXIdentifierAttribute)).flatMap { $0.isEmpty ? nil : $0 }
-                        let title = [AXRead.string(AXRead.attribute(node, kAXDescriptionAttribute)),
-                                     AXRead.string(AXRead.attribute(node, kAXTitleAttribute))].compactMap { $0 }.first { !$0.isEmpty } ?? owner.name
+                        let title = itemTitle(fallback: owner.name) {
+                            AXRead.string(AXRead.attribute(node, $0))
+                        }
                         guard let item = inputMenuRendererItem(owner: owner, pid: pid, role: role,
                             id: "ax:\(owner.pid):\(CFHash(node))", title: title, identifier: identifier,
                             frame: frame, windowFrame: windowFrame) else { return failed("input-menu renderer item is outside its menu bar") }
@@ -508,9 +515,9 @@ enum NativeMenuBarInventory {
             if role == kAXMenuBarItemRole {
                 // A hidden item may have no current geometry; its owner still needs an identity.
                 let identifier = AXRead.string(AXRead.attribute(node, kAXIdentifierAttribute)).flatMap { $0.isEmpty ? nil : $0 }
-                let title = [AXRead.string(AXRead.attribute(node, kAXDescriptionAttribute)),
-                             AXRead.string(AXRead.attribute(node, kAXTitleAttribute)), identifier]
-                    .compactMap { $0 }.first { !$0.isEmpty } ?? owner.name
+                let title = itemTitle(fallback: identifier ?? owner.name) {
+                    AXRead.string(AXRead.attribute(node, $0))
+                }
                 items.append(Item(id: "ax:\(owner.pid):\(CFHash(node))", title: title, identifier: identifier,
                                   frame: (try? AXRead.frame(of: node).get()) ?? .zero))
                 continue
