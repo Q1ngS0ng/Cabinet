@@ -378,8 +378,8 @@
   },
   "changelog": [
     {
-      "version": null,
-      "date": null,
+      "version": "1.2.0",
+      "date": "2026-12-15",
       "changes": [
         "Fixed an issue where a newly opened app could temporarily show the icon of an app that had quit.",
         "When you choose Follow System, the sidebar and page content now switch to the macOS appearance along with the window.",

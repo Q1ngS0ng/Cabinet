@@ -33,8 +33,8 @@
 
 [Download Cabinet](https://github.com/Q1ngSong/Cabinet/releases/latest) · [Installation guide](#first-installation) · [简体中文](docs/README.zh-CN.md)
 
-> 🎉 **[Cabinet 1.1.1](https://github.com/Q1ngSong/Cabinet/releases/tag/v1.1.1)**
-> Choose **Key position** to tell left and right Command apart in a shortcut. You can also preview the tray animation and adjust its speed in Settings.
+> 🎉 **[Cabinet 1.2.0](https://github.com/Q1ngSong/Cabinet/releases/tag/v1.2.0)**
+> In **Beta Testing**, enable count alerts for WeChat, QQ, or NetEase Mail Master. When a number appears next to an app’s menu bar icon, you can see the icon on every row until the count clears or the timer expires.
 
 ## Demo
 
