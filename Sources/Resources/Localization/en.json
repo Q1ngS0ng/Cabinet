@@ -296,7 +296,7 @@
     "settings.badgeUnassigned": "{0} · Add to a row to enable temporary pinning",
     "settings.badgeReady": "No menu bar count observed yet",
     "settings.badgeCleared": "Menu bar count cleared",
-    "settings.badgeCount": "Menu bar count {0}",
+    "settings.badgeCount": "Last count was {0}",
     "settings.badgeUnavailable": "No readable numeric title",
     "app.beta": "Beta Testing",
     "tutorial.title": "Get started with Cabinet",
@@ -384,7 +384,7 @@
         "Fixed an issue where a newly opened app could temporarily show the icon of an app that had quit.",
         "When you choose Follow System, the sidebar and page content now switch to the macOS appearance along with the window.",
         "In the Simplified Chinese interface, select QQ next to Feedback in Thanks & Help to open the group QR code in your browser. You can also join from the Chinese website or README.",
-        "In Beta Testing, turn on menu bar count alerts for WeChat, QQ, and NetEase Mail Master. Icons appear across rows until the count clears or the timer expires, including when a count is already present at startup or when you re-enable alerts for an app. A higher count restarts the timer. Switching rows or saving changes keeps alerts and timers running. Cabinet keeps the last count if a read fails. Choose All to try other apps. Switching back to Stable deselects those apps.",
+        "In Beta Testing, turn on menu bar count alerts for WeChat, QQ, and NetEase Mail Master. Icons appear across rows until the count clears or the timer expires, including when a count is already present at startup or when you re-enable alerts for an app. A higher count restarts the timer. Switching rows or saving changes keeps alerts and timers running. If a check fails, you can still see the last recorded count in Settings. Choose All to try other apps. Switching back to Stable deselects those apps.",
         "With the agreement of all contributors, Cabinet has moved from the MIT License to the GNU General Public License, version 3 only (GPL-3.0-only). You can keep using Cabinet and contributing to the project as before."
       ]
     },

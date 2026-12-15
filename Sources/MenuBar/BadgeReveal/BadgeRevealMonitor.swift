@@ -10,7 +10,6 @@ final class BadgeRevealMonitor {
     private let read: Read
     private var states: [String: BadgeRevealState] = [:]
     @ObservationIgnored private var targets = Set<MenuBarBadgeTarget>()
-    // Keep process identities across row switches and pauses so they don't replay startup alerts.
     @ObservationIgnored private var sampledOwners = Set<MenuBarBadgeTarget>()
     @ObservationIgnored private var readings: [MenuBarBadgeTarget: Int] = [:]
     @ObservationIgnored private var hiddenByRow = Set<String>()
@@ -41,7 +40,7 @@ final class BadgeRevealMonitor {
 
     func state(for id: String) -> BadgeRevealState? { states[id] }
 
-    /// Only apps hidden by the row can change its allowlist. Other selections still show live readings.
+    /// Only apps hidden by the row can change its allowlist. Other selections still show their last valid counts.
     func reconcile(enabled: Set<String>, items: [MenuBarItem], hiding: Set<String>) -> Set<String> {
         guard !enabled.isEmpty, canRead() else { stop(); return [] }
         hiddenByRow = hiding
@@ -57,6 +56,8 @@ final class BadgeRevealMonitor {
         setTargets(targets.filter { ids.contains($0.bundleID) })
     }
 
+    /// Clear readings and timers, but keep sampledOwners so resuming the same
+    /// process after a pause does not trigger another startup alert.
     func stop() {
         hiddenByRow.removeAll()
         setTargets([])
