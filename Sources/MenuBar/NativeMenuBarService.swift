@@ -317,17 +317,6 @@ final class NativeMenuBarService: MenuBarService {
         }, names: configuration.names, visibility: configuration.visibility, ids: configuration.ids)
     }
 
-    /// AX may briefly stop answering while an existing icon updates. A confirmed hidden
-    /// identity remains hidden; an unreadable new target still cannot authorize hiding.
-    private func retainsHiddenIdentity(_ item: MenuBarItem, running: Set<String>) -> Bool {
-        guard running.contains(item.bundleID) else { return false }
-        if let kind = IndependentSystemItems.identify(item) { return systemItems.hidden.contains(kind) }
-        if let system = item.systemIdentifier.flatMap(NativeMenuBarSystemItem.init(identifier:)) {
-            return hiddenSystemItems.contains(system.rawValue)
-        }
-        return hiddenByRow.contains(item.bundleID)
-    }
-
     private func update(configuration: MenuBarRows, row: Int, persist: Bool) async -> Bool {
         guard started, isAvailable, !updating, restoringRevision == nil, !Task.isCancelled else { return false }
         updating = true
@@ -367,36 +356,15 @@ final class NativeMenuBarService: MenuBarService {
             for diagnostic in lastDiagnostics { log.note("Native menu bar discovery: \(diagnostic)") }
             feed.send(())
         }
-        let running = snapshot.runningBundleIdentifiers
         let items = inventoryCache.items
         let next = Self.normalized(configuration, items: items)
-        let selected = next.selectedKeys
-        let shown = Set(next.rows[row])
-        // Failures may recover automatically. An explicit Show all must remain paused.
-        let candidates = manuallySuspended ? [] : items.filter {
-            $0.canMove && selected.contains($0.selectionKey) && !shown.contains($0.selectionKey)
-        }
-        let confirmedExtras = Set(snapshot.items.filter { NativeMenuExtra.identify($0) != nil }.map(\.selectionKey))
-        let concealed = candidates.filter {
-            // Native menu-extra identity is independently verified; retain dev's unregistered-owner gate.
-            !snapshot.unregisteredBundleIdentifiers.contains($0.bundleID)
-                && (!snapshot.unreadableBundleIdentifiers.contains($0.bundleID)
-                    || retainsHiddenIdentity($0, running: running)
-                    || confirmedExtras.contains($0.selectionKey))
-        }
-        let requestedHidden: Set<String> = notificationCenterReveal != nil ? [] : Set(concealed.filter {
-            $0.systemIdentifier == nil && !NativeMenuBarInventory.isSystemHost($0.bundleID)
-        }.map(\.bundleID))
-        let hidingSystemItems: Set<Int> = notificationCenterReveal != nil ? [] : Set(concealed.compactMap {
-            $0.systemIdentifier.flatMap(NativeMenuBarSystemItem.init(identifier:))?.rawValue
-        })
-        let hideIndependent = Set(concealed.compactMap(IndependentSystemItems.identify))
-        // Only an observed item with no bundle identity cannot be exempted from the allowlist.
-        let needsAssessment = notificationCenterReveal == nil && candidates.contains {
-            !NativeMenuBarInventory.isSystemHost($0.bundleID)
-                || $0.systemIdentifier.flatMap(NativeMenuBarSystemItem.init(identifier:)) != nil
-        }
-        if needsAssessment, snapshot.hasUnidentifiedItems {
+        let policy = MenuBarVisibilityPolicy(
+            snapshot: snapshot,
+            previouslyHidden: .init(bundles: hiddenByRow, systemItems: hiddenSystemItems, independent: systemItems.hidden)
+        )
+        // A manual Show All pauses every restriction. Notification Center only releases the allowlist.
+        guard let targets = policy.targets(for: manuallySuspended ? [] : items, in: next, row: row,
+                                           independentOnly: notificationCenterReveal != nil) else {
             return fail("menuBar.native.unidentified")
         }
         if let reason = snapshot.failureReason {
@@ -405,17 +373,17 @@ final class NativeMenuBarService: MenuBarService {
         }
         let revealed = badgeReveal.reconcile(
             enabled: badgeRevealApps.subtracting(snapshot.unregisteredBundleIdentifiers),
-            items: items, hiding: requestedHidden
+            items: items, hiding: targets.bundles
         )
-        let hiding = requestedHidden.subtracting(revealed)
-        let needsRestriction = !hiding.isEmpty || !hidingSystemItems.isEmpty
-        var allowed = running.subtracting(hiding)
+        let hiding = targets.bundles.subtracting(revealed)
+        let needsRestriction = !hiding.isEmpty || !targets.systemItems.isEmpty
+        var allowed = snapshot.runningBundleIdentifiers.subtracting(hiding)
         allowed.insert(MenuBarItem.managerBundleID)
         if let own = Bundle.main.bundleIdentifier { allowed.insert(own) }
-        let allowedSystemItems = NativeMenuBarSystemItem.allowedByDefault.subtracting(hidingSystemItems)
+        let allowedSystemItems = NativeMenuBarSystemItem.allowedByDefault.subtracting(targets.systemItems)
         // Independent switches hide before the incoming row is admitted, and restore
         // after the outgoing assessment items are hidden. They do not restrict their host.
-        if !(await applySystemItems(hideIndependent, hiding: true, revision: revision)) { return false }
+        if !(await applySystemItems(targets.independent, hiding: true, revision: revision)) { return false }
         if !needsRestriction {
             resetAssessment()
         } else if needsVisibilityRefresh || appliedAllowlist != allowed || appliedSystemAllowlist != allowedSystemItems {
@@ -433,10 +401,10 @@ final class NativeMenuBarService: MenuBarService {
             appliedSystemAllowlist = allowedSystemItems
             needsVisibilityRefresh = false
         }
-        if !(await applySystemItems(hideIndependent, hiding: false, revision: revision)) { return false }
-        hiddenByRow = requestedHidden
+        if !(await applySystemItems(targets.independent, hiding: false, revision: revision)) { return false }
+        hiddenByRow = targets.bundles
         hidden = hiding
-        hiddenSystemItems = hidingSystemItems
+        hiddenSystemItems = targets.systemItems
         let recovered = failureKey != nil
         failureKey = nil
         failureDetail = nil
