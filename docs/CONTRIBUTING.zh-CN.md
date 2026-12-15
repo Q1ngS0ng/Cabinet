@@ -10,6 +10,8 @@
 
 ## 提交 PR
 
+提交改动时，请遵循[屉的许可证](../LICENSE)（`GPL-3.0-only`）。引入其他项目的代码时，请注明来源并保留相应的许可声明。
+
 1. [Fork 仓库](https://github.com/Q1ngSong/Cabinet/fork)时，请**取消勾选「Copy the main branch only」**，这样你的 Fork 就会包含 `develop`。
 2. 在自己的 Fork 里从 `develop` 新建分支，例如 `shortcut-guide`。如果之前只复制了 `main`，打开 **Branches → New branch**，在 **Source** 下选择仓库 `Q1ngSong/Cabinet` 和分支 `develop`。
 3. 完成改动并[检查结果](#检查改动)。Git 提交信息用英文。收到审核意见后，可以继续向同一分支追加提交。

@@ -365,7 +365,8 @@
       "changes": [
         "Fixed an issue where a newly opened app could temporarily show the icon of an app that had quit.",
         "When you choose Follow System, the sidebar and page content now switch to the macOS appearance along with the window.",
-        "In the Simplified Chinese interface, select QQ 群 next to Feedback in Thanks & Help to open the group QR code in your browser. You can also join from the Chinese website or README."
+        "In the Simplified Chinese interface, select QQ next to Feedback in Thanks & Help to open the group QR code in your browser. You can also join from the Chinese website or README.",
+        "With the agreement of all contributors, Cabinet has moved from the MIT License to the GNU General Public License, version 3 only (GPL-3.0-only). You can keep using Cabinet and contributing to the project as before."
       ]
     },
     {

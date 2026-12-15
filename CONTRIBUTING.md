@@ -10,6 +10,8 @@ For a first contribution, clarify an instruction, improve a translation or share
 
 ## Open a pull request
 
+Please follow [Cabinet’s license](LICENSE) (`GPL-3.0-only`) when submitting changes. Keep applicable third-party notices and identify any imported code.
+
 1. When you [fork Cabinet](https://github.com/Q1ngSong/Cabinet/fork), **uncheck “Copy the main branch only”** so your fork includes `develop`.
 2. In your fork, create a branch such as `shortcut-guide` from `develop`. If your fork only has `main`, go to **Branches → New branch** and choose `Q1ngSong/Cabinet` and `develop` under **Source**.
 3. Make the change and [check it](#check-your-change). Write commit messages in English. You can add commits to the same branch as you address feedback.

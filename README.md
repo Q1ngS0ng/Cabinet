@@ -7,7 +7,7 @@
 <p align="center">An open-source menu bar manager for macOS.</p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-15803d?style=flat&amp;labelColor=1c2030" alt="License: MIT" height="26"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-15803d?style=flat&amp;labelColor=1c2030" alt="License: GPL-3.0-only" height="26"></a>
   <a href="#build-locally"><img src="https://img.shields.io/badge/macOS-27-2c3246?style=flat&amp;labelColor=1c2030" alt="macOS 27" height="26"></a>
   <a href="https://q1ngsong.github.io/Cabinet/"><img src="https://img.shields.io/badge/Website-1c2030?style=flat" alt="Website" height="26"></a>
   <a href="https://github.com/Q1ngSong/Cabinet/releases" title="Total downloads of all release assets across all versions"><img src="https://img.shields.io/github/downloads/Q1ngSong/Cabinet/total?style=flat&amp;label=Downloads&amp;color=4c8dff&amp;labelColor=1c2030" alt="Release asset downloads" height="26"></a>
@@ -58,7 +58,7 @@ Cabinet is independently maintained. The annual Apple Developer Program fee is o
 2. If macOS can't verify the developer or check Cabinet for malicious software, continue only if you trust the download. Go to **System Settings → Privacy & Security** and click **Open Anyway**. See [Apple's instructions](https://support.apple.com/en-us/102445).
 3. Cabinet needs separate **Accessibility** permission to manage menu bar icons. Grant access during the first-run tutorial or later in Cabinet under **Settings → Diagnostics**.
 
-Cabinet is [MIT-licensed](LICENSE). You can [read the source](Sources) and [build it yourself](#build-locally).
+Cabinet is licensed under the [GNU GPL (GPL-3.0-only)](LICENSE). You can [read the source](Sources) and [build it yourself](#build-locally).
 
 ## Use
 
@@ -146,8 +146,24 @@ You can also [open an issue](https://github.com/Q1ngSong/Cabinet/issues/new/choo
 
 To support development, click the app icon in the top-left corner of Settings and open **Support**.
 
+## Change to Cabinet’s open source license
+
+Cabinet has moved from the MIT License to the [GNU General Public License](LICENSE), version 3 only (`GPL-3.0-only`). All contributors have agreed to this license change.
+
+You can keep using Cabinet as usual. We continue to welcome everyone who wants to study the source, suggest improvements, fix bugs, or contribute in other ways.
+
+We want to protect the work our community has built together and prevent its distribution as part of closed-source software without permission.
+
+If you distribute a derivative app based on Cabinet that falls under the GPL, you must license it under the same terms and make the corresponding source code available to recipients. This applies to individuals and organizations alike, whether or not they use AI agents to help develop the app.
+
+Earlier releases distributed under the MIT License, including [v1.1.1](https://github.com/Q1ngSong/Cabinet/blob/v1.1.1/LICENSE), retain their original terms.
+
+**Thank you to everyone who uses or contributes to Cabinet.**
+
 ## License and attribution
 
-Cabinet is licensed under the [MIT License](LICENSE). Copyright (c) 2026 Yuyang Zhang.
+Copyright (c) 2026 Yuyang Zhang. Cabinet is licensed under [GPL-3.0-only](LICENSE) and comes without warranty.
+
+When distributing a modified version, identify and date your changes. When distributing binaries, provide the corresponding source code, including the scripts needed to build them.
 
 The help window includes Marked under its MIT license. See [third-party notices](THIRD_PARTY_NOTICES.md).

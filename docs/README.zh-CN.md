@@ -7,7 +7,7 @@
 <p align="center">一款开源的 Mac 菜单栏管理工具。</p>
 
 <p align="center">
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-15803d?style=flat&amp;labelColor=1c2030" alt="许可：MIT" height="26"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-15803d?style=flat&amp;labelColor=1c2030" alt="许可：GPL-3.0-only" height="26"></a>
   <a href="#本地构建"><img src="https://img.shields.io/badge/macOS-27-2c3246?style=flat&amp;labelColor=1c2030" alt="macOS 27" height="26"></a>
   <a href="https://q1ngsong.github.io/Cabinet/zh.html"><img src="https://img.shields.io/badge/Website-1c2030?style=flat" alt="网站" height="26"></a>
   <a href="https://github.com/Q1ngSong/Cabinet/releases" title="所有版本的全部 Release 附件累计下载次数"><img src="https://img.shields.io/github/downloads/Q1ngSong/Cabinet/total?style=flat&amp;label=%E4%B8%8B%E8%BD%BD%E9%87%8F&amp;color=4c8dff&amp;labelColor=1c2030" alt="发行附件下载量" height="26"></a>
@@ -56,7 +56,7 @@
 2. 如果 macOS 提示无法验证开发者，或无法检查应用是否含有恶意软件，请先确认你信任下载来源，再到「系统设置 → 隐私与安全性」点「仍要打开」。具体步骤见 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。
 3. 首次打开屉后，还要单独授予「辅助功能」权限，屉才能管理菜单栏图标。可以跟着教程设置，也可以稍后到设置的「诊断」里授权。
 
-屉采用 [MIT 许可证](../LICENSE)。你也可以[查看源码](../Sources)，[在本地构建](#本地构建)。
+屉采用 [GNU GPL（GPL-3.0-only）](../LICENSE)。你也可以[查看源码](../Sources)，[在本地构建](#本地构建)。
 
 ## 使用
 
@@ -148,8 +148,24 @@ Fork 仓库时，请**取消勾选「Copy the main branch only」**，这样你�
 
 如需支持后续开发，可点击设置窗口左上角的应用图标，打开「支持」。
 
+## 关于开源许可证的变更
+
+屉（Cabinet）已由 MIT 许可证转为 [GNU 通用公共许可证第 3 版](../LICENSE)（`GPL-3.0-only`）。本次许可变更已获得全体贡献者的同意。
+
+本次变更不会影响普通用户的日常使用，也不会影响开发者参与项目开发。我们依然欢迎任何人学习源码、提交改进、修复问题和参与贡献。
+
+我们希望通过此次调整，保护社区共同创造的成果，避免项目代码在未经授权的情况下被用于闭源软件的分发。
+
+如果你对外分发基于屉且受 GPL 约束的衍生应用，须以相同的许可证授权该应用，并按许可证要求向接收者提供对应的源代码。无论是个人还是组织，无论是否借助 AI Agent 开发，都适用这一规则。
+
+包括 [v1.1.1](https://github.com/Q1ngSong/Cabinet/blob/v1.1.1/LICENSE) 在内，此前以 MIT 许可证发布的版本仍适用原有许可条款。
+
+**感谢每一位用户和贡献者对屉的支持。**
+
 ## 许可
 
-屉采用 [MIT 开源许可证](../LICENSE)。版权所有 (c) 2026 Yuyang Zhang。
+版权所有 (c) 2026 Yuyang Zhang。屉按 [GPL-3.0-only](../LICENSE) 授权，不提供担保。
+
+分发修改版时，请标明改动及日期。分发二进制文件时，请按协议提供对应源码及所需构建脚本。
 
 帮助窗口使用 MIT 许可的 Marked，完整归属说明见[第三方致谢](../THIRD_PARTY_NOTICES.md)。
