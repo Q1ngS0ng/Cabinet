@@ -64,7 +64,7 @@ final class CabinetModel {
     var badgeSelection = BadgeRevealSelection(defaults: .standard) {
         didSet {
             badgeSelection.save(to: .standard)
-            service.setBadgeRevealApps(badgeSelection.enabled)
+            service.setBadgeRevealApps(badgeSelection.monitoredApps)
         }
     }
     var notificationCenterLinkEnabled = UserDefaults.standard.bool(forKey: "notificationCenterLinkBeta") {
@@ -103,7 +103,7 @@ final class CabinetModel {
             await editor.refresh()
         }
         service.badgeReveal.duration = badgeRevealDuration
-        service.setBadgeRevealApps(badgeSelection.enabled)
+        service.setBadgeRevealApps(badgeSelection.monitoredApps)
         applyAppearance()
     }
 

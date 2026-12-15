@@ -280,7 +280,7 @@
     "diagnostics.partialHint": "Some processes could not be fully read or identified. Other items continue to follow their rows. Details update automatically as discovery recovers.",
     "settings.notificationCenterLinkBeta": "Notification Center link",
     "settings.notificationCenterLinkBetaHint": "Click the date to open or close Notification Center. Icons may appear briefly, then the selected row is restored as soon as the operation completes. This is a temporary compatibility feature.",
-    "settings.badgeRevealTitle": "Keep icons visible with a menu bar count",
+    "settings.badgeRevealTitle": "Menu bar count alerts",
     "settings.badgeScope": "Apps",
     "settings.badgeStable": "Stable",
     "settings.badgeAll": "All",
@@ -289,7 +289,7 @@
     "settings.badgeDuration": "Show for",
     "settings.badgeUntilClear": "Until the count clears",
     "settings.badgeSeconds": "{0} seconds",
-    "settings.badgeRevealHint": "Icons return to their rows when the count clears. A higher count restarts the timer.",
+    "settings.badgeRevealHint": "Show selected apps across all rows while their menu bar icons display a count. Icons return to their rows when the count clears. A higher count restarts the timer for timed alerts.",
     "settings.badgeRevealEmpty": "No menu bar icons found in this group.",
     "settings.badgeInactive": "Menu bar icon not detected",
     "settings.badgePaused": "Not currently checking",
@@ -377,6 +377,13 @@
     ]
   },
   "changelog": [
+    {
+      "version": null,
+      "date": null,
+      "changes": [
+        "In Beta Testing, you can now turn off all menu bar count alerts at once without losing your app selections or display duration."
+      ]
+    },
     {
       "version": "1.2.0",
       "date": "2026-12-15",

@@ -5,30 +5,36 @@ struct BadgeRevealSection: View {
 
     var body: some View {
         Section {
-            Picker(L10n.text("settings.badgeScope"), selection: $model.badgeSelection.scope) {
-                Text(L10n.text("settings.badgeStable")).tag(BadgeRevealSelection.Scope.stable)
-                Text(L10n.text("settings.badgeAll")).tag(BadgeRevealSelection.Scope.all)
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("badgeScope")
-            Text(L10n.text(model.badgeSelection.scope == .stable ? "settings.badgeStableHint" : "settings.badgeAllHint"))
-                .font(.caption).foregroundStyle(.secondary)
-            Picker(L10n.text("settings.badgeDuration"), selection: $model.badgeRevealDuration) {
-                ForEach(BadgeRevealDuration.allCases, id: \.self) { duration in
-                    Text(duration == .untilClear ? L10n.text("settings.badgeUntilClear")
-                         : L10n.text("settings.badgeSeconds", String(duration.rawValue))).tag(duration)
-                }
-            }
+            Toggle(L10n.text("settings.badgeRevealTitle"), isOn: $model.badgeSelection.isEnabled)
+                .accessibilityIdentifier("badgeRevealEnabled")
             Text(L10n.text("settings.badgeRevealHint"))
                 .font(.caption).foregroundStyle(.secondary)
-            let apps = model.badgeRows
-            if apps.isEmpty {
-                Text(L10n.text("settings.badgeRevealEmpty")).foregroundStyle(.secondary)
+            if model.badgeSelection.isEnabled {
+                options
             }
-            ForEach(apps) { app in badgeRow(app) }
-        } header: {
-            Text(L10n.text("settings.badgeRevealTitle"))
         }
+    }
+
+    @ViewBuilder private var options: some View {
+        Picker(L10n.text("settings.badgeScope"), selection: $model.badgeSelection.scope) {
+            Text(L10n.text("settings.badgeStable")).tag(BadgeRevealSelection.Scope.stable)
+            Text(L10n.text("settings.badgeAll")).tag(BadgeRevealSelection.Scope.all)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("badgeScope")
+        Text(L10n.text(model.badgeSelection.scope == .stable ? "settings.badgeStableHint" : "settings.badgeAllHint"))
+            .font(.caption).foregroundStyle(.secondary)
+        Picker(L10n.text("settings.badgeDuration"), selection: $model.badgeRevealDuration) {
+            ForEach(BadgeRevealDuration.allCases, id: \.self) { duration in
+                Text(duration == .untilClear ? L10n.text("settings.badgeUntilClear")
+                     : L10n.text("settings.badgeSeconds", String(duration.rawValue))).tag(duration)
+            }
+        }
+        let apps = model.badgeRows
+        if apps.isEmpty {
+            Text(L10n.text("settings.badgeRevealEmpty")).foregroundStyle(.secondary)
+        }
+        ForEach(apps) { app in badgeRow(app) }
     }
 
     private func badgeRow(_ app: CabinetModel.BadgeRow) -> some View {
