@@ -174,16 +174,20 @@ final class NativeMenuBarRowsSettingsModel {
                 applicationNames[bundle] = name
             }
         }
-        let retained = Set(items.map(\.selectionKey)).union(draft.selectedKeys).union(baseline.selectedKeys)
-        let liveKeys = Set(items.map(\.selectionKey))
-        knownItems = knownItems.filter { !liveKeys.contains($0.value.selectionKey) }
-        for item in items { knownItems[item.id] = item }
-        knownItems = knownItems.filter { retained.contains($0.value.selectionKey) }
+
+        // Replace live groups in full, keeping individual icons for selected offline groups.
+        var missingKeys = draft.selectedKeys.union(baseline.selectedKeys)
+        missingKeys.subtract(items.lazy.map(\.selectionKey))
+        var refreshedItems = knownItems.filter { missingKeys.contains($0.value.selectionKey) }
+        for item in items { refreshedItems[item.id] = item }
+        knownItems = refreshedItems
+
         var refreshedImages: [String: CGImage] = [:]
-        for item in knownItems.values {
+        for item in refreshedItems.values {
+            missingKeys.remove(item.selectionKey)
             refreshedImages[item.id] = icons.preview(for: item)?.image
         }
-        for key in retained where !knownItems.values.contains(where: { $0.selectionKey == key }) {
+        for key in missingKeys {
             if let item = icons.offlineItem(for: key) {
                 refreshedImages[item.id] = icons.preview(for: item)?.image
             }
