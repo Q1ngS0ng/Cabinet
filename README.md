@@ -146,24 +146,10 @@ You can also [open an issue](https://github.com/Q1ngSong/Cabinet/issues/new/choo
 
 To support development, click the app icon in the top-left corner of Settings and open **Support**.
 
-## Change to Cabinet’s open source license
-
-Cabinet has moved from the MIT License to the [GNU General Public License](LICENSE), version 3 only (`GPL-3.0-only`). All contributors have agreed to this license change.
-
-You can keep using Cabinet as usual. We continue to welcome everyone who wants to study the source, suggest improvements, fix bugs, or contribute in other ways.
-
-We want to protect the work our community has built together and prevent its distribution as part of closed-source software without permission.
-
-If you distribute a derivative app based on Cabinet that falls under the GPL, you must license it under the same terms and make the corresponding source code available to recipients. This applies to individuals and organizations alike, whether or not they use AI agents to help develop the app.
-
-Earlier releases distributed under the MIT License, including [v1.1.1](https://github.com/Q1ngSong/Cabinet/blob/v1.1.1/LICENSE), retain their original terms.
-
-**Thank you to everyone who uses or contributes to Cabinet.**
-
 ## License and attribution
 
 Copyright (c) 2026 Yuyang Zhang. Cabinet is licensed under [GPL-3.0-only](LICENSE) and comes without warranty.
 
 When distributing a modified version, identify and date your changes. When distributing binaries, provide the corresponding source code, including the scripts needed to build them.
 
-The help window includes Marked under its MIT license. See [third-party notices](THIRD_PARTY_NOTICES.md).
+See [third-party notices](THIRD_PARTY_NOTICES.md) for component licenses and credits.
