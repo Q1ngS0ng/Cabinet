@@ -196,6 +196,11 @@ enum NativeMenuBarInventory {
         }
         var completed = Set<MenuBarOwnerID>()
         let inputMenuOwners = owners.filter { InputMenuHost.matches($0.bundleID) }
+        let canIdentifyInputMenu = !cancelled && inputMenuOwners.count == 1
+        let canIdentifySiri = !cancelled && owners.filter {
+            $0.bundleID?.lowercased() == "com.apple.systemuiserver"
+        }.count == 1
+
         func recordFailure(_ owner: Owner, _ reason: String, global: Bool = false, identityConfirmed: Bool = false) {
             diagnostics.append(reason)
             unreadableOwners.insert(owner.id)
@@ -236,45 +241,10 @@ enum NativeMenuBarInventory {
                 // A known bundle can stay allowed without authorizing us to manage its items.
                 continue
             }
-            let identifierCounts = Dictionary(entries.compactMap { $0.identifier }.filter { !$0.isEmpty }
-                .map { ($0, 1) }, uniquingKeysWith: +)
-            let titleCounts = Dictionary(entries.map(\.title).filter { !$0.isEmpty }
-                .map { ($0, 1) }, uniquingKeysWith: +)
-            let inputMenu = !cancelled && InputMenuHost.matches(bundle)
-                && reading.failureReason == nil && entries.count == 1
-                && inputMenuOwners.count == 1
-            let siriCount = entries.filter { SiriMenuBarItem.matches(owner: bundle, title: $0.title) }.count
-            let siriHostIsUnique = owners.filter { $0.bundleID?.lowercased() == "com.apple.systemuiserver" }.count == 1
-            for item in entries {
-                let systemItem = NativeMenuBarSystemItem.identify(owner: bundle, identifier: item.identifier)
-                let siri = !cancelled && reading.failureReason == nil && siriHostIsUnique && siriCount == 1
-                    && SiriMenuBarItem.matches(owner: bundle, title: item.title)
-                // AX can recreate a status element while its app stays running. Only a unique
-                // explicit identifier can join those generations without merging siblings.
-                let id = item.identifier.flatMap {
-                    reading.failureReason == nil && identifierCounts[$0] == 1 ? "ax:\(owner.pid):id:\($0)" : nil
-                } ?? item.id
-                let key: String
-                if inputMenu { key = inputMenuSelectionKey }
-                else if siri { key = SiriMenuBarItem.selectionKey }
-                else if let systemItem { key = systemItem.selectionKey }
-                else if !isSystemHost(bundle) { key = bundle + ":native" }
-                else if reading.failureReason == nil, let identifier = item.identifier,
-                        !identifier.isEmpty, identifierCounts[identifier] == 1 {
-                    key = bundle + ":id:" + identifier
-                } else if reading.failureReason == nil, !item.title.isEmpty,
-                          item.title != owner.name, titleCounts[item.title] == 1 {
-                    key = bundle + ":label:" + item.title
-                } else {
-                    // Anonymous siblings cannot safely share a persistent host-wide reference.
-                    key = "session:\(owner.pid):" + item.id
-                }
-                items.append(MenuBarItem(id: id, title: item.title.isEmpty ? owner.name : item.title,
-                                         bundleID: bundle, frame: item.frame,
-                                         selectionKey: key,
-                                         isVisible: false, canMove: inputMenu || siri || systemItem != nil || !isSystemHost(bundle),
-                                         systemIdentifier: systemItem?.identifier, ownerPID: owner.pid))
-            }
+            items.append(contentsOf: menuBarItems(
+                from: entries, for: reading, bundle: bundle,
+                canIdentifyInputMenu: canIdentifyInputMenu, canIdentifySiri: canIdentifySiri
+            ))
         }
         for owner in owners where isCandidate(owner) && !completed.contains(owner.id) {
             recordFailure(owner, "\(owner.name): menu bar inventory did not finish reading this owner.")
@@ -290,6 +260,52 @@ enum NativeMenuBarInventory {
                                      unreadableBundleIdentifiers: unreadable, diagnostics: diagnostics,
                                      fullyReadBundleIdentifiers: fullyRead,
                                      runningOwners: liveOwners, fullyReadOwners: fullyReadOwners)
+    }
+
+    /// An item ID tracks one icon. Its selection key can group several icons in the same row.
+    private nonisolated static func menuBarItems(
+        from entries: [Item], for reading: Reading, bundle: String,
+        canIdentifyInputMenu: Bool, canIdentifySiri: Bool
+    ) -> [MenuBarItem] {
+        let owner = reading.owner
+        let readSucceeded = reading.failureReason == nil
+        let systemHost = isSystemHost(bundle)
+        let inputMenu = canIdentifyInputMenu && readSucceeded && entries.count == 1 && InputMenuHost.matches(bundle)
+        let uniqueSiri = canIdentifySiri && readSucceeded && entries.filter {
+            SiriMenuBarItem.matches(owner: bundle, title: $0.title)
+        }.count == 1
+        let identifierCounts = Dictionary(entries.compactMap(\.identifier).filter { !$0.isEmpty }
+            .map { ($0, 1) }, uniquingKeysWith: +)
+        let titleCounts = Dictionary(entries.map(\.title).filter { !$0.isEmpty }
+            .map { ($0, 1) }, uniquingKeysWith: +)
+
+        return entries.map { item in
+            // Only a unique AX identifier can survive element recreation without merging siblings.
+            let stableIdentifier = item.identifier.flatMap { readSucceeded && identifierCounts[$0] == 1 ? $0 : nil }
+            let id = stableIdentifier.map { "ax:\(owner.pid):id:\($0)" } ?? item.id
+            let systemItem = NativeMenuBarSystemItem.identify(owner: bundle, identifier: item.identifier)
+            let siri = uniqueSiri && SiriMenuBarItem.matches(owner: bundle, title: item.title)
+            let key = if inputMenu {
+                inputMenuSelectionKey
+            } else if siri {
+                SiriMenuBarItem.selectionKey
+            } else if let systemItem {
+                systemItem.selectionKey
+            } else if !systemHost {
+                bundle + ":native"
+            } else if let stableIdentifier {
+                bundle + ":id:" + stableIdentifier
+            } else if readSucceeded, item.title != owner.name, titleCounts[item.title] == 1 {
+                bundle + ":label:" + item.title
+            } else {
+                // Anonymous siblings cannot safely share a persistent host-wide reference.
+                "session:\(owner.pid):" + item.id
+            }
+            return MenuBarItem(id: id, title: item.title.isEmpty ? owner.name : item.title,
+                               bundleID: bundle, frame: item.frame, selectionKey: key, isVisible: false,
+                               canMove: inputMenu || siri || systemItem != nil || !systemHost,
+                               systemIdentifier: systemItem?.identifier, ownerPID: owner.pid)
+        }
     }
 
     /// A renderer slot confirms app-level ownership, never an individual system control.
