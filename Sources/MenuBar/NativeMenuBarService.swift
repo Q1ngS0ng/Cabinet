@@ -168,8 +168,7 @@ final class NativeMenuBarService: MenuBarService {
         started = false; epoch += 1; restoringRevision = nil
         notificationCenterReveal = nil
         systemSleeping = false; screensSleeping = false; sessionResigned = false
-        reconcileTask?.cancel(); reconcileTask = nil
-        applicationRefreshTask?.cancel(); applicationRefreshTask = nil; applicationsDirty = false
+        cancelRefreshTasks()
         observers.forEach { $0.0.removeObserver($0.1) }; observers = []
         revealAll()
         inventoryCache.removeAllItems()
@@ -239,8 +238,8 @@ final class NativeMenuBarService: MenuBarService {
     /// Recovery intentionally reveals every application; saved memberships are retained.
     func resetLayout() async -> Bool {
         notificationCenterReveal = nil
-        epoch += 1; reconcileTask?.cancel(); reconcileTask = nil
-        applicationRefreshTask?.cancel(); applicationRefreshTask = nil; applicationsDirty = false
+        epoch += 1
+        cancelRefreshTasks()
         revealAll(); manuallySuspended = true; failureKey = nil; failureDetail = nil; lastScan = nil
         let revision = epoch
         restoringRevision = revision
@@ -260,8 +259,7 @@ final class NativeMenuBarService: MenuBarService {
         let token = UUID()
         notificationCenterReveal = token
         epoch += 1
-        reconcileTask?.cancel(); reconcileTask = nil
-        applicationRefreshTask?.cancel(); applicationRefreshTask = nil; applicationsDirty = false
+        cancelRefreshTasks()
         badgeReveal.stop()
         resetAssessment()
         return token
@@ -475,6 +473,14 @@ final class NativeMenuBarService: MenuBarService {
         let waiting = updateWaiters
         updateWaiters = []
         for waiter in waiting { waiter.resume() }
+    }
+
+    private func cancelRefreshTasks() {
+        reconcileTask?.cancel()
+        reconcileTask = nil
+        applicationRefreshTask?.cancel()
+        applicationRefreshTask = nil
+        applicationsDirty = false
     }
 
     /// Coalesce ordinary app events without releasing the active restriction or cancelling
