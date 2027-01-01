@@ -217,10 +217,11 @@ final class NativeMenuBarService: MenuBarService {
 
     private func displayItem(_ item: MenuBarItem) -> MenuBarItem {
         let independent = IndependentSystemItems.identify(item)
+        let available = independent.map { systemItems.available.contains($0) } ?? true
         return MenuBarItem(id: item.id, title: item.title, bundleID: item.bundleID, frame: item.frame,
                            selectionKey: item.selectionKey, sourceFrame: item.sourceFrame,
                            isVisible: isAllowedOnBar(item) && item.isVisible,
-                           canMove: item.canMove && (independent.map { systemItems.available.contains($0) } ?? true),
+                           canMove: available && inventoryCache.canEdit(item),
                            systemIdentifier: item.systemIdentifier, ownerPID: item.ownerPID)
     }
 

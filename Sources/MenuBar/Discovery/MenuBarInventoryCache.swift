@@ -7,6 +7,10 @@ struct MenuBarInventoryCache {
 
     var items: [MenuBarItem] { Array(itemsByID.values) }
 
+    func canEdit(_ item: MenuBarItem) -> Bool {
+        item.canMove && (!InputMenuHost.identifies(item) || availableControls.contains(.inputMenu))
+    }
+
     mutating func removeAllItems() {
         itemsByID.removeAll()
     }
@@ -17,7 +21,7 @@ struct MenuBarInventoryCache {
         _ snapshot: NativeMenuBarSnapshot,
         hiddenBundles: Set<String>,
         hiddenSystemItems: Set<Int>,
-        availableControls: Set<IndependentSystemItems.Kind>
+        availableControls controls: Set<IndependentSystemItems.Kind>
     ) -> Bool {
         let previous = itemsByID
         if snapshot.failureReason == nil {
@@ -33,8 +37,13 @@ struct MenuBarInventoryCache {
             itemsByID[item.id] = item
         }
 
-        let controlsChanged = self.availableControls != availableControls
-        self.availableControls = availableControls
+        // Keep the last verified identity for visibility, but suspend editing until the scan recovers.
+        var editable = controls
+        if snapshot.unreadableBundleIdentifiers.contains(where: InputMenuHost.matches) {
+            editable.remove(.inputMenu)
+        }
+        let controlsChanged = availableControls != editable
+        availableControls = editable
         if controlsChanged || editorContentsChanged(from: previous) { revision += 1 }
         return controlsChanged || previous != itemsByID
     }
@@ -63,13 +72,13 @@ struct MenuBarInventoryCache {
             if let owner = item.inventoryOwner, !snapshot.fullyReadOwners.contains(owner) { return nil }
             return item.selectionKey
         })
-        let hasInputMenu = snapshot.items.contains { InputMenuHost.matches($0.bundleID) }
+        let replaceInputMenu = InputMenuHost.replacesCachedMenu(in: snapshot)
         let hasSiri = snapshot.items.contains { SiriMenuBarItem.matches(owner: $0.bundleID, title: $0.title) }
 
         itemsByID = itemsByID.filter { _, item in
             guard snapshot.runningBundleIdentifiers.contains(item.bundleID) else { return false }
             // Losing the unique identity also revokes the old control's capabilities.
-            if hasInputMenu && InputMenuHost.matches(item.bundleID) { return false }
+            if replaceInputMenu && InputMenuHost.matches(item.bundleID) { return false }
             if hasSiri && SiriMenuBarItem.identifies(item) { return false }
             if rediscovered.contains(item.selectionKey) { return false }
 

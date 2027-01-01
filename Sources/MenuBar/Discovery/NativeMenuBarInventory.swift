@@ -38,8 +38,7 @@ enum NativeMenuBarInventory {
     nonisolated static let inputMenuSelectionKey = InputMenuHost.selectionKey
 
     nonisolated static func isInputMenu(_ item: MenuBarItem) -> Bool {
-        InputMenuHost.matches(item.bundleID)
-            && item.selectionKey == inputMenuSelectionKey
+        InputMenuHost.identifies(item)
     }
 
     struct Owner: Sendable {

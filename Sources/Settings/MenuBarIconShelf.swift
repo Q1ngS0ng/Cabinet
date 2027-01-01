@@ -98,12 +98,12 @@ struct MenuBarIconShelf: View {
         let rows = model.draft.rows.indices.filter { model.draft.contains(item.selectionKey, in: $0) }
         let assigned = !rows.isEmpty
         let pending = assigned != model.baseline.selectedKeys.contains(item.selectionKey)
-        let pinned = !assigned && item.canMove
+        let pinned = !assigned && item.usesRowGrouping
         // The pin label already shows the name. Keep the toolbar for unapplied changes.
         if pinned && !pending { return "" }
         var parts = pinned ? [] : [model.shortName(for: item)]
         parts.append(rows.isEmpty
-            ? L10n.text(item.canMove ? "rows.settings.permanent" : "rows.settings.readOnly")
+            ? L10n.text(pinned ? "rows.settings.permanent" : "rows.settings.readOnly")
             : rows.map { model.draft.title(for: $0) }.joined(separator: ", "))
         if pending { parts.append(L10n.text("rows.settings.pendingMembership")) }
         return parts.joined(separator: " · ")

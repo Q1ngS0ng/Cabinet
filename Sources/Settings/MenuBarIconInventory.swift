@@ -1,5 +1,10 @@
 import SwiftUI
 
+extension MenuBarItem {
+    /// The system input menu keeps its place while editing is temporarily unavailable.
+    var usesRowGrouping: Bool { canMove || InputMenuHost.identifies(self) }
+}
+
 /// The library previews draft memberships, including hidden rows. Apply updates the menu bar.
 struct MenuBarIconInventory {
     private(set) var readOnly: [MenuBarItem] = []
@@ -32,7 +37,7 @@ struct MenuBarIconInventory {
     init(discovered: [MenuBarItem], custom: [MenuBarItem], assignedKeys: Set<String>) {
         var seen = Set<String>()
         for item in discovered where seen.insert(item.selectionKey).inserted {
-            if !item.canMove {
+            if !item.usesRowGrouping {
                 readOnly.append(item)
             } else if assignedKeys.contains(item.selectionKey) {
                 assigned.append(item)
